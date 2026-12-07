@@ -77,13 +77,6 @@ const Admin = () => {
       return;
     }
 
-    if (inputValuePass !== null && inputValuePass.length < 8) {
-      setToastType("error");
-      setToastMessage("Password must be at least 8 characters long");
-      setShowToast(true);
-      return;
-    }
-
     const updateData = {};
     if (inputValue) updateData.username = inputValue;
     if (inputValuePass) updateData.password = inputValuePass;
@@ -214,9 +207,9 @@ const Admin = () => {
       return;
     }
 
-    if (!newUserPassword || newUserPassword.length < 8) {
+    if (!newUserPassword) {
       setToastType("error");
-      setToastMessage("Password must be at least 8 characters long");
+      setToastMessage("A senha é obrigatória");
       setShowToast(true);
       return;
     }

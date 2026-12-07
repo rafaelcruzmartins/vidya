@@ -88,13 +88,6 @@ const ProfileSettings = ({ user }) => {
         return;
       }
 
-      if (newPass.length < 8) {
-        setToastType("error");
-        setToastMessage("Password must be at least 8 characters long");
-        setShowToast(true);
-        return;
-      }
-
       try {
         const response = await axios.post(
           "/api/auth/password-change",
