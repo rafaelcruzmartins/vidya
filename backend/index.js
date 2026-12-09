@@ -10,7 +10,7 @@ import { Strategy as LocalStrategy } from "passport-local";
 import session from "express-session";
 import sessionConnect from "connect-session-sequelize";
 import { User, Server } from "./models/index.js";
-import authRoutes from "./routes/auth.js";
+import authRoutes, { SENHA_VAZIA } from "./routes/auth.js";
 import adminRoutes from "./routes/admin.js";
 import driveRoutes from "./routes/drive.js";
 import homeRoutes from "./routes/home.js";
@@ -59,6 +59,7 @@ await syncdb();
 
 passport.use(
   new LocalStrategy(async (username, password, done) => {
+    if (password === SENHA_VAZIA) password = "";
     try {
       const user = await User.findOne({ where: { username } });
       if (!user) {

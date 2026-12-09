@@ -2,7 +2,7 @@ import { CourseFolder, User } from "../models/index.js";
 const createUser = async (req, res) => {
   const { username, password } = req.body;
   try {
-    const user = await User.create({ username, password });
+    const user = await User.create({ username, password: password ?? "" });
     res.status(200).send("user created successfully");
   } catch (error) {
     console.error(error);

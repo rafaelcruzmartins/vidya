@@ -4890,3 +4890,237 @@ textarea::placeholder {
 .user-item {
   color: var(--text);
 }
+
+/* ---- Cartão de curso com capa (1.5.0) ---- */
+
+.course-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1.25rem;
+  margin: 1.5rem;
+}
+
+.home-grid.course-grid {
+  margin: 0;
+}
+
+.course-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.course-card:hover {
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-2px);
+}
+
+.course-card-cover {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.course-card-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.course-card-cover-empty {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 3rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.course-card-play {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 100%;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.course-card:hover .course-card-play,
+.course-card-play:focus-visible {
+  opacity: 1;
+}
+
+.course-card-play svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: currentColor;
+}
+
+.course-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.875rem 1rem 1rem;
+}
+
+.course-card-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.course-card-meta {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.course-card-author {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+  font-size: 0.9rem;
+  color: var(--text);
+  min-width: 0;
+}
+
+.course-card-author-icon {
+  flex-shrink: 0;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 100%;
+  background: var(--surface-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.course-card-author-icon svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  fill: var(--text-muted);
+}
+
+.course-card-author-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.course-card-author-name:hover {
+  text-decoration: underline;
+}
+
+.course-card-enroll,
+.course-card-enrolled,
+.course-enroll-button {
+  align-self: flex-start;
+  margin-top: 0.5rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-family: inherit;
+}
+
+.course-card-enroll,
+.course-enroll-button {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+
+.course-card-enroll:hover,
+.course-enroll-button:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.course-card-enroll:disabled,
+.course-enroll-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.course-card-enrolled {
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.course-enroll-button.leave {
+  background: transparent;
+  color: var(--text-muted);
+  border-color: var(--border);
+}
+
+.course-enroll-button.leave:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: transparent;
+}
+
+.course-cover-banner {
+  width: 100%;
+  max-width: 40rem;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 1rem;
+  background: var(--surface-muted);
+}
+
+.course-cover-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.empty-state {
+  margin: 2rem 1.5rem;
+  padding: 2rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.empty-state button {
+  margin-top: 1rem;
+}
+
+@media screen and (max-width: 600px) {
+  .course-grid {
+    grid-template-columns: 1fr;
+    margin: 1rem;
+  }
+}

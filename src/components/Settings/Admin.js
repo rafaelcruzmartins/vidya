@@ -207,13 +207,6 @@ const Admin = () => {
       return;
     }
 
-    if (!newUserPassword) {
-      setToastType("error");
-      setToastMessage("A senha é obrigatória");
-      setShowToast(true);
-      return;
-    }
-
     if (newUserName.trim().length < 5) {
       setToastType("error");
       setToastMessage("Username must be at least 5 characters long");

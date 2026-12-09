@@ -1,87 +1,7 @@
 import { Course, Instructor } from "../models/index.js";
+import { resumirCursos } from "../utils/resumoCursos.js";
 
-const createInstructor = async (req, res) => {
-  const { name } = req.body;
-  try {
-    await Instructor.create({ name });
-    const instructors = await Instructor.findAll();
-    res.status(200).json(instructors);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Failed to create instructor" });
-  }
-};
-
-const updateInstructor = async (req, res) => {
-  const { name, instructorId } = req.body;
-  try {
-    await Instructor.update({ name }, { where: { id: instructorId } });
-
-    const instructors = await Instructor.findAll({
-      include: [
-        {
-          model: Course,
-          as: "courses",
-          attributes: ["duration"],
-        },
-      ],
-      raw: false,
-    });
-
-    const instructorsWithDuration = instructors.map((instructor) => {
-      const instructorData = instructor.toJSON();
-      const totalDuration = instructorData.courses.reduce((total, course) => {
-        return total + (course.duration || 0);
-      }, 0);
-      instructorData.totalCourseDuration = totalDuration;
-      return instructorData;
-    });
-
-    res.status(200).json(instructorsWithDuration);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Failed to update instructor" });
-  }
-};
-
-const deleteInstructor = async (req, res) => {
-  const { instructorId } = req.body;
-  try {
-    const instructor = await Instructor.findByPk(instructorId);
-
-    if (!instructor) {
-      return res.status(404).json({ message: "Instructor not found" });
-    }
-
-    await Instructor.destroy({ where: { id: instructorId } });
-
-    const instructors = await Instructor.findAll({
-      include: [
-        {
-          model: Course,
-          as: "courses",
-          attributes: ["duration"],
-        },
-      ],
-      raw: false,
-    });
-
-    const instructorsWithDuration = instructors.map((instructor) => {
-      const instructorData = instructor.toJSON();
-      const totalDuration = instructorData.courses.reduce((total, course) => {
-        return total + (course.duration || 0);
-      }, 0);
-      instructorData.totalCourseDuration = totalDuration;
-      return instructorData;
-    });
-
-    res.status(200).json(instructorsWithDuration);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Failed to delete instructor" });
-  }
-};
-
+// Autores vêm das pastas _autor e do curso.yaml; o painel só lê.
 const getAllInstructor = async (req, res) => {
   try {
     const instructors = await Instructor.findAll({
@@ -133,6 +53,12 @@ const individualInstructor = async (req, res) => {
       return total + (course.duration || 0);
     }, 0);
     instructorData.totalCourseDuration = totalDuration;
+    instructorData.courses = await resumirCursos(
+      [...instructorData.courses].sort((a, b) =>
+        a.cleanedName.localeCompare(b.cleanedName, "pt-BR", { numeric: true }),
+      ),
+      req.user?.id,
+    );
 
     res.status(200).json({ ...instructorData, role });
   } catch (error) {
@@ -141,10 +67,4 @@ const individualInstructor = async (req, res) => {
   }
 };
 
-export {
-  createInstructor,
-  updateInstructor,
-  deleteInstructor,
-  getAllInstructor,
-  individualInstructor,
-};
+export { getAllInstructor, individualInstructor };

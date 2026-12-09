@@ -23,6 +23,7 @@ const User = sequelize.define("User", {
     type: DataTypes.STRING(1024),
     allowNull: false,
     set(value) {
+      value = typeof value === "string" ? value : "";
       const salt = crypto.randomBytes(16).toString("hex");
       const hash = crypto
         .pbkdf2Sync(value, salt, 1000, 64, "sha512")
@@ -31,11 +32,7 @@ const User = sequelize.define("User", {
       this.setDataValue("salt", salt);
       this.setDataValue("password", hash);
     },
-    validate: {
-      notEmpty: {
-        msg: "password can't be empty",
-      },
-    },
+    // Sem regra de senha: pode ser curta ou vazia (pedido do Rafael, 1.5.0).
   },
   salt: {
     type: DataTypes.STRING,

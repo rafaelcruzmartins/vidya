@@ -1,4 +1,5 @@
 import { Category, Course } from "../models/index.js";
+import { resumirCursos } from "../utils/resumoCursos.js";
 const createCategory = async (req, res) => {
   const { name } = req.body;
   try {
@@ -34,10 +35,14 @@ const courseOfCategories = async (req, res) => {
       include: {
         model: Course,
         as: "courses",
-        attributes: ["id", "cleanedName", "photo"],
+        attributes: ["id", "cleanedName"],
       },
+      order: [[{ model: Course, as: "courses" }, "cleanedName", "ASC"]],
     });
-    res.status(200).json(courseOfCategory);
+    if (!courseOfCategory) return res.status(404).send("Category not found");
+    const dados = courseOfCategory.toJSON();
+    dados.courses = await resumirCursos(dados.courses, req.user?.id);
+    res.status(200).json(dados);
   } catch (error) {
     console.error(error);
     res.status(500).send("Internal Server Error");

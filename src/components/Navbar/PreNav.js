@@ -138,12 +138,24 @@ const PreNav = ({ name, progress }) => {
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.95 }}
             style={{ color: "var(--text)" }}
+            onClick={handleHome}
+          >
+            <div className="svg-div">
+              <HomeAlt2 />
+            </div>
+            Meus cursos
+          </motion.div>
+          <motion.div
+            className="lecture-categories"
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.95 }}
+            style={{ color: "var(--text)" }}
             onClick={handleCourses}
           >
             <div className="svg-div">
               <ChalkboardSolid />
             </div>
-            Todos os cursos
+            Explorar cursos
           </motion.div>
           <motion.div
             className="lecture-categories"

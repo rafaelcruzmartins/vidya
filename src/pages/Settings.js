@@ -80,7 +80,13 @@ const ProfileSettings = ({ user }) => {
   const handlePassChange = async () => {
     setShowToast(false);
 
-    if (newPass.length > 0 && confirmNewPass.length > 0) {
+    // Sem regra de senha: pode ser curta ou até vazia. Vazia pede confirmação,
+    // para não tirar a senha sem querer com um clique nos campos em branco.
+    const semSenha = newPass.length === 0 && confirmNewPass.length === 0;
+    if (
+      !semSenha ||
+      window.confirm("Deixar sua conta sem senha? Qualquer pessoa poderá entrar só com o nome de usuário.")
+    ) {
       if (newPass !== confirmNewPass) {
         setToastType("error");
         setToastMessage("Passwords don't match");
@@ -110,10 +116,6 @@ const ProfileSettings = ({ user }) => {
         setShowToast(true);
         console.error("Password change error:", error);
       }
-    } else {
-      setToastType("error");
-      setToastMessage("Preencha os dois campos de senha");
-      setShowToast(true);
     }
   };
   return (

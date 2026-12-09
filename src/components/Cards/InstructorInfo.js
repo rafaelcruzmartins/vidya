@@ -148,17 +148,6 @@ const InstructorInfo = ({
           <div>Courses : {data.Courses}</div>
           <div>Duration : {formatTime(data.totalCourseDuration)}</div>
 
-          {isAdmin && (
-            <div
-              className="edit-instructor"
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsModalOpen(true);
-              }}
-            >
-              <DotsVerticalRounded />
-            </div>
-          )}
         </div>
       </div>
 

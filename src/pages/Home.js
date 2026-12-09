@@ -16,14 +16,6 @@ const Home = ({ category }) => {
   const navigate = useNavigate();
   const continueRef = useRef(null);
   const latestRef = useRef(null);
-  const handlePlayer = () =>
-    navigate(
-      `/course/play/${
-        homeData?.featuredCourse
-          ? homeData.featuredCourse.id
-          : homeData.latestCourse[0].id
-      }`,
-    );
   const formatTime = (duration) => {
     if (duration < 60) {
       return `${duration}S`;
@@ -37,18 +29,6 @@ const Home = ({ category }) => {
       const days = (duration / 86400).toFixed(1);
       return `${days}D`;
     }
-  };
-  const handleCourse = () => {
-    navigate(
-      `/courses/${
-        homeData?.featuredCourse
-          ? homeData.featuredCourse.id
-          : homeData.latestCourse[0].id
-      }`,
-    );
-  };
-  const handleInstructor = (id) => {
-    navigate(`instructor/${id}`);
   };
   const scrollLeft = () => {
     if (latestRef.current) {
@@ -113,7 +93,7 @@ const Home = ({ category }) => {
   ];
   return (
     <>
-      <PreNav name={"VIDYA"} />
+      <PreNav name={"Meus cursos"} />
       <Navbar navItem={category} />
       {isLoading && <Loader />}
       {!isLoading && (
@@ -193,21 +173,31 @@ const Home = ({ category }) => {
           )}
 
           <section className="home-section">
-            <h2 className="home-section-title">Seus cursos</h2>
-            <div className="home-grid">
-              {homeData?.latestCourse?.map((item, index) => (
-                <Cards
-                  key={index}
-                  index={index}
-                  info={item.cleanedName}
-                  courseId={item.id}
-                  sectionCount={item.sectionCount}
-                  lectureCount={item.lectureCount}
-                  duration={item.duration}
-                  progress={item.progress}
-                />
-              ))}
-            </div>
+            <h2 className="home-section-title">Meus cursos</h2>
+            {homeData?.myCourses?.length > 0 ? (
+              <div className="home-grid course-grid">
+                {homeData.myCourses.map((item, index) => (
+                  <Cards
+                    key={item.id}
+                    index={index}
+                    course={item}
+                    showProgress
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="empty-state">
+                Você ainda não se inscreveu em nenhum curso.
+                <div>
+                  <button
+                    className="course-enroll-button"
+                    onClick={() => navigate("/courses")}
+                  >
+                    Explorar cursos
+                  </button>
+                </div>
+              </div>
+            )}
           </section>
 
           {topCategoryStats && topCategoryStats.length > 0 && (

@@ -11,7 +11,7 @@ import {
   promoteUser,
   removeUser,
 } from "./adminController.js";
-import { uploadImageCourse, uploadImageInstructor } from "./imageController.js";
+import { uploadImageCourse } from "./imageController.js";
 import {
   createCategory,
   allCategory,
@@ -20,11 +20,8 @@ import {
   deleteCategory,
 } from "./categoryController.js";
 import {
-  createInstructor,
   getAllInstructor,
   individualInstructor,
-  updateInstructor,
-  deleteInstructor,
 } from "./instructorController.js";
 import { removeTag } from "./userController.js";
 
@@ -37,9 +34,7 @@ export {
   createUser,
   getAdminData,
   uploadImageCourse,
-  uploadImageInstructor,
   createCategory,
-  createInstructor,
   allCategory,
   courseOfCategories,
   getAllInstructor,
@@ -53,7 +48,5 @@ export {
   removeTag,
   updateCategory,
   deleteCategory,
-  updateInstructor,
-  deleteInstructor,
   doSearch,
 };

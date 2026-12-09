@@ -229,7 +229,7 @@ const Search = () => {
                     {searchResults.sections &&
                       searchResults.sections.length > 0 && (
                         <div className="result-section">
-                          <div className="result-heading">Seções</div>
+                          <div className="result-heading">Módulos</div>
                           {searchResults.sections.map((section) => (
                             <div
                               key={section.id}

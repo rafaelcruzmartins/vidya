@@ -129,17 +129,6 @@ const IndividualInstrucor = () => {
                 <div className="top-container">
                   <div className="course-instructor-title">
                     {instructorsData?.name}
-                    <div className="edit-information">
-                      {role && role === "admin" && (
-                        <div
-                          style={{ cursor: "pointer" }}
-                          className="svg-div"
-                          onClick={openModal}
-                        >
-                          <DotsVerticalRounded />
-                        </div>
-                      )}
-                    </div>
                   </div>
                 </div>
               </div>
@@ -155,21 +144,14 @@ const IndividualInstrucor = () => {
                   </div>
                 </div>
               </div>
-              <div className="img-container instructor-info-image">
-                <img src={instructorsData?.photo} alt="" />
-              </div>
             </div>
           </div>
 
           <div className="courses">Cursos</div>
 
-          <div className="card-divs-wrap">
-            {instructorsData?.courses?.map((data) => (
-              <Cards
-                info={data.cleanedName}
-                courseId={data.id}
-                key={data.id}
-              />
+          <div className="course-grid">
+            {instructorsData?.courses?.map((data, index) => (
+              <Cards key={data.id} index={index} course={data} showEnroll />
             ))}
           </div>
         </motion.div>

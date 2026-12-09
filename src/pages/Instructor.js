@@ -84,20 +84,7 @@ const Instructor = () => {
 
       {!isLoading && (
         <div className="instructor-container">
-          {isAdmin && (
-            <div className="instructor-card">
-              <div
-                className="instructor-psuedo-div"
-                onClick={() => setIsModalOpen(true)}
-              >
-                <div className="add-instructor">
-                  <div className="instructor-title">Novo instrutor</div>
-
-                  <Plus />
-                </div>
-              </div>
-            </div>
-          )}
+          {/* Autores vêm das pastas _autor e do curso.yaml: sem criação pelo painel. */}
           {isModalOpen && (
             <div className="modal-overlay">
               <div className="modal small-modal">

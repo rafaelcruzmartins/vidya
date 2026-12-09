@@ -40,17 +40,13 @@ const CourseCategories = ({ category }) => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 1, ease: "easeInOut" }}
-        className="card-divs-wrap"
+        className="course-grid"
       >
         {loading && <Loader />}
         {!loading &&
           courses &&
           courses.courses.map((item, index) => (
-            <Cards
-              key={index}
-              info={item.cleanedName}
-              courseId={item.id}
-            />
+            <Cards key={item.id} index={index} course={item} showEnroll />
           ))}
       </motion.div>
     </>

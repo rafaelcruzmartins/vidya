@@ -50,7 +50,6 @@ const LectureTypeIcon = memo(({ type }) => {
 });
 const SectionHeader = memo(
   ({
-    sectionOrder,
     title,
     hasLectures,
     isExpanded,
@@ -64,9 +63,7 @@ const SectionHeader = memo(
       className={`section-header ${isSectionCompleted ? "green" : ""}`}
     >
       <div className="section-title-wrap">
-        <span className="playlist-section-title">
-          {sectionOrder}: {title}
-        </span>
+        <span className="playlist-section-title">{title}</span>
         <div className="section-details">
           <span className="section-duration">
             {secondsToMinutesRounded(duration)}
@@ -97,7 +94,6 @@ const LectureItem = memo(
     lectureRef,
     lectureOrder,
     nowPlaying,
-    sectionOrder,
     courseId,
     type,
     duration,
@@ -213,7 +209,7 @@ const LectureItem = memo(
             </div>
           </span>
           <div className="lecture-title">
-            {sectionOrder}.{lectureOrder}: {title}
+            {lectureOrder}: {title}
             <div className="lecture-content-time">
               <div className="lecture-time">
                 {type === "video" && secondsToMinutesRounded(duration)}
@@ -718,7 +714,7 @@ const Player = () => {
                   <span className="section-group-name">{grupo.nome}</span>
                   <span className="section-group-count">
                     {grupo.sections.length}{" "}
-                    {grupo.sections.length === 1 ? "seção" : "seções"}
+                    {grupo.sections.length === 1 ? "módulo" : "módulos"}
                   </span>
                 </button>
               )}
@@ -726,7 +722,6 @@ const Player = () => {
                 grupo.sections.map((section) => (
                   <div key={section.id} className="section-item">
                     <SectionHeader
-                      sectionOrder={section.order}
                       title={section.cleanedName}
                       hasLectures={section.lectures.length > 0}
                       isSectionCompleted={completedSections.has(section.id)}
@@ -749,7 +744,6 @@ const Player = () => {
                                 key={lecture.id}
                                 lectureId={lecture.id}
                                 lectureOrder={index + 1}
-                                sectionOrder={section.order}
                                 title={lecture.cleanedName}
                                 isCompleted={completedLectures.has(lecture.id)}
                                 nowPlaying={nowPlaying}

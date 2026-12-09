@@ -51,7 +51,6 @@ const secondsToMinutesRounded = (seconds) => {
 };
 const SectionHeader = memo(
   ({
-    sectionOrder,
     title,
     hasLectures,
     isExpanded,
@@ -70,9 +69,7 @@ const SectionHeader = memo(
       ref={(e) => (sectionRef.current[sectionId] = e)}
     >
       <div className="section-title-wrap">
-        <span className="playlist-section-title">
-          {sectionOrder}: {title}
-        </span>
+        <span className="playlist-section-title">{title}</span>
         <div className="section-details">
           <span className="section-duration">
             {secondsToMinutesRounded(duration)}
@@ -98,7 +95,6 @@ const LectureItem = memo(
     lectureId,
     title,
     lectureOrder,
-    sectionOrder,
     courseId,
     type,
     duration,
@@ -205,7 +201,7 @@ const LectureItem = memo(
             </div>
           </span>
           <div className="lecture-title">
-            {sectionOrder}.{lectureOrder}: {title}
+            {lectureOrder}: {title}
             <div className="lecture-content-time">
               <div className="lecture-time">
                 {type === "video" && secondsToMinutesRounded(duration)}
@@ -354,6 +350,8 @@ const IndividualCourses = () => {
   const scrollTimeoutRef = useRef(null);
   const [file, setFile] = useState(null);
   const [role, setRole] = useState("");
+  const [enrolled, setEnrolled] = useState(false);
+  const [savingEnroll, setSavingEnroll] = useState(false);
   const {
     toastMessage,
     setToastMessage,
@@ -376,6 +374,7 @@ const IndividualCourses = () => {
         setCourseTitle(data.course.cleanedName);
         setCourseCategory(data.course.category ? [data.course.category] : null);
         setRole(data.role);
+        setEnrolled(Boolean(data.enrolled));
         setCategoriesList(data.categories);
         setInstructorList(data.instructors);
         setCourseInstructors(
@@ -598,6 +597,33 @@ const IndividualCourses = () => {
       return newSet;
     });
   }, []);
+  const handleEnroll = async (valor) => {
+    if (savingEnroll) return;
+    setSavingEnroll(true);
+    try {
+      await axios.put(
+        "/api/course/enrollment",
+        { courseId: id, enrolled: valor },
+        { withCredentials: true },
+      );
+      setEnrolled(valor);
+      setShowToast(false);
+      setToastMessage(
+        valor
+          ? "Inscrição feita: o curso está em Meus cursos"
+          : "Você saiu do curso. O progresso fica guardado",
+      );
+      setToastType("success");
+      setShowToast(true);
+    } catch (error) {
+      console.error(error);
+      setShowToast(false);
+      setToastMessage("Não foi possível atualizar a inscrição");
+      setToastType("error");
+      setShowToast(true);
+    }
+    setSavingEnroll(false);
+  };
   const handlePin = async () => {
     try {
       setShowToast(false);
@@ -643,21 +669,8 @@ const IndividualCourses = () => {
     if (courseDescription) {
       formData.append("description", courseDescription);
     }
-    if (courseInstructors) {
-      formData.append(
-        "Instructors",
-        JSON.stringify(courseInstructors.map((instructor) => instructor.id)),
-      );
-    }
     formData.append("CourseName", courseTitle);
     try {
-      if (file) {
-        formData.append("file", file);
-        setToastType("progress");
-        setToastMessage("uplaoding");
-        setShowToast(true);
-      }
-
       await axios.post("/api/admin/form/course", formData, {
         headers: {
           "Content-Type": "multipart/form-data",
@@ -731,9 +744,15 @@ const IndividualCourses = () => {
               </div>
               <div className="bottom">
                 <div className="bottom-container">
+                  {course?.photo && (
+                    <div className="course-cover-banner">
+                      <img src={course.photo} alt="" />
+                    </div>
+                  )}
                   <div className="course-meta-row">
                     <span className="course-meta-item">
-                      {course?.sections?.length || 0} seções
+                      {course?.sections?.length || 0}{" "}
+                      {course?.sections?.length === 1 ? "módulo" : "módulos"}
                     </span>
                     <span className="course-meta-item">
                       {course?.sections?.reduce(
@@ -789,6 +808,24 @@ const IndividualCourses = () => {
                       {course.description}
                     </div>
                   )}
+
+                  {enrolled ? (
+                    <button
+                      className="course-enroll-button leave"
+                      onClick={() => handleEnroll(false)}
+                      disabled={savingEnroll}
+                    >
+                      Sair do curso
+                    </button>
+                  ) : (
+                    <button
+                      className="course-enroll-button"
+                      onClick={() => handleEnroll(true)}
+                      disabled={savingEnroll}
+                    >
+                      Inscrever-se
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -813,7 +850,7 @@ const IndividualCourses = () => {
                         <span className="section-group-name">{grupo.nome}</span>
                         <span className="section-group-count">
                           {grupo.sections.length}{" "}
-                          {grupo.sections.length === 1 ? "seção" : "seções"}
+                          {grupo.sections.length === 1 ? "módulo" : "módulos"}
                         </span>
                       </button>
                     )}
@@ -821,7 +858,6 @@ const IndividualCourses = () => {
                       grupo.sections.map((section) => (
                         <div key={section.id} className="section-item-course">
                           <SectionHeader
-                            sectionOrder={section.order}
                             title={section.cleanedName}
                             hasLectures={section.lectures.length > 0}
                             isExpanded={expandedSections.has(section.id)}
@@ -846,7 +882,6 @@ const IndividualCourses = () => {
                                       key={lecture.id}
                                       lectureId={lecture.id}
                                       lectureOrder={index + 1}
-                                      sectionOrder={section.order}
                                       title={lecture.cleanedName}
                                       type={lecture.type}
                                       duration={lecture.duration}
@@ -897,17 +932,6 @@ const IndividualCourses = () => {
                       </div>
                     </div>
                     <div className="course-title-edit">
-                      <div>Editar imagem</div>
-                      <div className="modal-input-course-edit">
-                        <input
-                          className="input"
-                          accept="image/*"
-                          type="file"
-                          onChange={handleFileChange}
-                        />
-                      </div>
-                    </div>
-                    <div className="course-title-edit">
                       <div className="add-categories">
                         Category
                         <div
@@ -925,35 +949,6 @@ const IndividualCourses = () => {
                             <div
                               className="svg-div"
                               onClick={() => handleRemoveCategory(e)}
-                              style={{ cursor: "pointer" }}
-                            >
-                              <TrashAltSolid />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="course-title-edit">
-                      <div className="add-instructors">
-                        Instructors
-                        <div
-                          title="Add Instructors"
-                          className="svg-div icon-plus"
-                          onClick={openAddInstructorModal}
-                        >
-                          <Plus />
-                        </div>
-                      </div>
-                      <div className="instructor-list">
-                        {courseInstructors?.map((instructor) => (
-                          <div
-                            key={instructor.id}
-                            className="single-instructor"
-                          >
-                            {instructor.name}
-                            <div
-                              className="svg-div"
-                              onClick={() => handleRemoveInstructor(instructor)}
                               style={{ cursor: "pointer" }}
                             >
                               <TrashAltSolid />

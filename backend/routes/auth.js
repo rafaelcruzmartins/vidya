@@ -4,9 +4,19 @@ import { User } from "../models/index.js";
 import { isAuthenticated } from "../middleware/owner.js";
 import jwt from "jsonwebtoken";
 const router = Router();
+
+// O passport-local recusa senha vazia antes de chegar à verificação ("Missing
+// credentials"). Como a senha vazia é permitida, ela viaja trocada por um
+// marcador que nenhum formulário consegue digitar (tem um caractere nulo), e a
+// estratégia desfaz a troca em index.js.
+export const SENHA_VAZIA = "\u0000vidya-senha-vazia";
+const aceitarSenhaVazia = (req, res, next) => {
+  if (req.body && req.body.password === "") req.body.password = SENHA_VAZIA;
+  next();
+};
 const JWT_SECRET = "your-jwt-secret-key";
 
-router.post("/login", passport.authenticate("local"), (req, res) => {
+router.post("/login", aceitarSenhaVazia, passport.authenticate("local"), (req, res) => {
   try {
     res.json({ user: req.user });
   } catch (error) {
@@ -14,7 +24,7 @@ router.post("/login", passport.authenticate("local"), (req, res) => {
     res.status(500).send("Internal Server Error");
   }
 });
-router.post("/token", (req, res, next) => {
+router.post("/token", aceitarSenhaVazia, (req, res, next) => {
   passport.authenticate("local", (err, user, info) => {
     if (err) return next(err);
     if (!user)
@@ -73,7 +83,7 @@ router.post("/password-change", isAuthenticated, async (req, res) => {
 
   try {
     const user = await User.findByPk(userId);
-    await user.update({ password: newPassword });
+    await user.update({ password: newPassword ?? "" });
     res.status(201).send("successfully changed password");
   } catch (error) {
     console.error(error);

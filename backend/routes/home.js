@@ -1,121 +1,54 @@
 import { Router } from "express";
 import { isAuthenticated } from "../middleware/owner.js";
 import { getHiddenCourseIds } from "../utils/hiddenCourses.js";
+import { resumirCursos } from "../utils/resumoCursos.js";
 import {
   Course,
   CourseProgress,
-  Instructor,
+  Enrollment,
   Lecture,
-  Section,
   TrackingSystem,
 } from "../models/index.js";
 const router = Router();
-const getUserData = async (userId, featuredCourseId) => {
+// "Meus cursos": só os cursos em que a conta se inscreveu, do mais recente para
+// o mais antigo. Continuar assistindo e os números do topo também ficam só com
+// eles.
+const getUserData = async (userId) => {
   try {
     const ocultos = await getHiddenCourseIds(userId);
-    const [lastWatched, watchTime, featuredCourse, latestCourse] =
-      await Promise.all([
-        CourseProgress.findAll({
-          where: { UserId: userId, hasCompleted: false },
-          include: [
-            {
-              model: Lecture,
-              as: "lecture",
-              attributes: ["cleanedName"],
-            },
-            {
-              model: Course,
-              as: "course",
-              attributes: ["cleanedName", "id", "photo"],
-            },
-          ],
-          order: [["updatedAt", "DESC"]],
-        }),
-        TrackingSystem.getCategoryWatchTime(userId),
-        Course.findByPk(featuredCourseId, {
-          attributes: ["id", "cleanedName", "photo"],
-          include: [
-            {
-              model: Instructor,
-              as: "instructors",
-              attributes: ["id", "name"],
-            },
-          ],
-        }),
-        Course.findAll({
-          order: [["createdAt", "DESC"]],
-          limit: 10,
-          attributes: ["id", "cleanedName", "photo", "createdAt", "duration"],
-          include: [
-            {
-              model: Instructor,
-              as: "instructors",
-            },
-          ],
-        }),
-      ]);
-
-    // Sem capa, o cartão precisa de números para ter o que mostrar: quantas
-    // seções e aulas o curso tem, e quanto dele já foi assistido.
-    const visiveis = latestCourse.filter((c) => !ocultos.has(c.id));
-    const courseIds = visiveis.map((c) => c.id);
-    const [sections, progressos, streak] = await Promise.all([
-      Section.findAll({
-        where: { CourseId: courseIds },
-        attributes: ["id", "CourseId"],
-        include: [{ model: Lecture, as: "lectures", attributes: ["id"] }],
+    const [inscricoes, lastWatched, watchTime, streak] = await Promise.all([
+      Enrollment.findAll({
+        where: { UserId: userId },
+        attributes: ["CourseId"],
+        order: [["createdAt", "DESC"]],
       }),
       CourseProgress.findAll({
-        where: { UserId: userId, CourseId: courseIds },
-        attributes: ["CourseId", "progress", "hasCompleted"],
+        where: { UserId: userId, hasCompleted: false },
+        include: [
+          { model: Lecture, as: "lecture", attributes: ["cleanedName"] },
+          { model: Course, as: "course", attributes: ["cleanedName", "id", "photo"] },
+        ],
+        order: [["updatedAt", "DESC"]],
       }),
+      TrackingSystem.getCategoryWatchTime(userId),
       TrackingSystem.getWatchStreak(userId),
     ]);
 
-    const resumoPorCurso = new Map();
-    for (const section of sections) {
-      const atual = resumoPorCurso.get(section.CourseId) || {
-        sections: 0,
-        lectures: 0,
-      };
-      atual.sections += 1;
-      atual.lectures += section.lectures?.length || 0;
-      resumoPorCurso.set(section.CourseId, atual);
-    }
-
-    const progressoPorCurso = new Map(
-      progressos.map((p) => [p.CourseId, p.progress || 0]),
-    );
-
-    const latestCourseComResumo = visiveis.map((course) => {
-      const resumo = resumoPorCurso.get(course.id) || {
-        sections: 0,
-        lectures: 0,
-      };
-      return {
-        ...course.toJSON(),
-        sectionCount: resumo.sections,
-        lectureCount: resumo.lectures,
-        progress: progressoPorCurso.get(course.id) || 0,
-      };
-    });
+    const inscritos = inscricoes
+      .map((i) => i.CourseId)
+      .filter((id) => !ocultos.has(id));
+    const conjunto = new Set(inscritos);
+    const meusCursos = await resumirCursos(inscritos, userId);
 
     return {
       continueWatching: (lastWatched || []).filter(
-        (item) => item.course && !ocultos.has(item.course.id),
+        (item) => item.course && conjunto.has(item.course.id),
       ),
       categoryWatchTime: watchTime || {},
-      featuredCourse:
-        featuredCourse && !ocultos.has(featuredCourse.id)
-          ? featuredCourse
-          : null,
-      latestCourse: latestCourseComResumo,
+      myCourses: meusCursos,
       stats: {
-        courseCount: visiveis.length,
-        lectureCount: latestCourseComResumo.reduce(
-          (soma, c) => soma + c.lectureCount,
-          0,
-        ),
+        courseCount: meusCursos.length,
+        lectureCount: meusCursos.reduce((soma, c) => soma + c.lectureCount, 0),
         streak: streak || 0,
       },
     };
@@ -126,7 +59,7 @@ const getUserData = async (userId, featuredCourseId) => {
 };
 router.get("/", isAuthenticated, async (req, res) => {
   try {
-    const homeData = await getUserData(req.user.id, req.user.featuredCourse);
+    const homeData = await getUserData(req.user.id);
     res.json(homeData);
   } catch (error) {
     // Sem esta resposta a requisição fica pendurada até o navegador desistir,

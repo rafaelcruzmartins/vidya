@@ -13,6 +13,7 @@ import PathFile from "./PathFile.js";
 import TagsAndBookmark from "./TagsAndBookmark.js";
 import HiddenCourse from "./HiddenCourse.js";
 import CourseProgress from "./CourseProgress.js";
+import Enrollment from "./Enrollment.js";
 import sequelize from "../config/database.js";
 
 CourseFolder.hasMany(Course, { foreignKey: "CourseFolderId", as: "courses" });
@@ -28,6 +29,20 @@ Course.hasMany(HiddenCourse, {
   onDelete: "CASCADE",
 });
 HiddenCourse.belongsTo(Course, { foreignKey: "CourseId" });
+User.hasMany(Enrollment, {
+  foreignKey: "UserId",
+  as: "enrollments",
+  onDelete: "CASCADE",
+  hooks: true,
+});
+Enrollment.belongsTo(User, { foreignKey: "UserId" });
+Course.hasMany(Enrollment, {
+  foreignKey: "CourseId",
+  as: "enrollments",
+  onDelete: "CASCADE",
+  hooks: true,
+});
+Enrollment.belongsTo(Course, { foreignKey: "CourseId" });
 
 Course.hasMany(Section, {
   foreignKey: "CourseId",
@@ -308,5 +323,6 @@ export {
   TagsAndBookmark,
   CourseProgress,
   HiddenCourse,
+  Enrollment,
   TrackingSystem,
 };

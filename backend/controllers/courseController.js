@@ -3,6 +3,8 @@ import os from "os";
 import fs, { promises as fsp } from "fs";
 import { execFile } from "child_process";
 import { v4 as uuidv4 } from "uuid";
+import crypto from "crypto";
+import sharp from "sharp";
 import {
   Server,
   User,
@@ -11,8 +13,17 @@ import {
   Section,
   Course,
   PathFile,
+  Instructor,
 } from "../models/index.js";
 import ffprobe from "@ffprobe-installer/ffprobe";
+import { ASSETS_PATH } from "../config/path.js";
+import {
+  arquivoIgnorado,
+  autorDoCurso,
+  descobrirCursos,
+  lerCurso,
+  pastaIgnorada,
+} from "../utils/metadados.js";
 const isWindows = os.platform() === "win32";
 const ffprobePath = ffprobe.path;
 const pathCache = {
@@ -90,8 +101,9 @@ const normalizePath = (inputPath) => {
 };
 
 const VIDEO_EXT = new Set([".mp4", ".mkv", ".avi", ".mov"]);
-const CONTENT_EXT = new Set([".html", ".txt", ".pdf", ".zip", ".md"]);
 const SUB_EXT = new Set([".vtt", ".srt"]);
+// Qualquer outro arquivo numerado é material (zip, pdf, rar, abr, obj, psd...).
+// Só ficam de fora os que o sistema operacional cria sozinho.
 
 const naturalSort = (files) => {
   const collator = new Intl.Collator(undefined, {
@@ -99,16 +111,6 @@ const naturalSort = (files) => {
     sensitivity: "base",
   });
   return files.sort((a, b) => collator.compare(a, b));
-};
-
-const cleanNameCourse = (filename) => {
-  return filename
-    .replace(/^\d+[\d.-]*\s*[-.]?\s*/, "")
-    .replace(/^\[[^\]]+\]\s*/, "")
-    .replace(/^[^-]+-\s*/, "")
-    .replace(/\.[^.]+$/, "")
-    .replace(/\s*\[[^\]]+\]\s*$/, "")
-    .trim();
 };
 
 const cleanName = (filename) => {
@@ -140,6 +142,7 @@ const parseBaseNumber = (filename) => {
 const subpastas = (dir) =>
   naturalSort(
     fs.readdirSync(dir).filter((f) => {
+      if (pastaIgnorada(f)) return false;
       try {
         return fs.statSync(path.join(dir, f)).isDirectory();
       } catch {
@@ -151,8 +154,12 @@ const subpastas = (dir) =>
 const temArquivoReconhecido = (dir) => {
   try {
     return fs.readdirSync(dir).some((f) => {
-      const ext = path.extname(f).toLowerCase();
-      return VIDEO_EXT.has(ext) || CONTENT_EXT.has(ext) || SUB_EXT.has(ext);
+      if (arquivoIgnorado(f)) return false;
+      try {
+        return fs.statSync(path.join(dir, f)).isFile();
+      } catch {
+        return false;
+      }
     });
   } catch {
     return false;
@@ -228,9 +235,7 @@ const groupFiles = (files) => {
   const lista = [];
   files.forEach((file) => {
     const ext = path.extname(file).toLowerCase();
-    if (!VIDEO_EXT.has(ext) && !CONTENT_EXT.has(ext) && !SUB_EXT.has(ext)) {
-      return;
-    }
+    if (arquivoIgnorado(file)) return;
     const chave = chaveDoArquivo(file);
     if (chave === null) return;
     let group = porChave.get(chave);
@@ -265,6 +270,19 @@ const groupFiles = (files) => {
   });
   return groups;
 };
+
+// Só arquivos: uma seção que também tem subpastas (módulo com unidades) não
+// pode tratar o nome de uma subpasta como aula.
+const arquivosDaPasta = (dir) =>
+  naturalSort(
+    fs.readdirSync(dir).filter((f) => {
+      try {
+        return fs.statSync(path.join(dir, f)).isFile();
+      } catch {
+        return false;
+      }
+    }),
+  );
 
 const getVideoDurations = async (filePaths) => {
   const existingFiles = filePaths.filter((fp) => fs.existsSync(fp));
@@ -385,7 +403,101 @@ const collectPathIdsForSection = async (sectionId) => {
   return Array.from(pathIds);
 };
 
-const syncCourseDirectory = async (coursedirectory, courseFolderId) => {
+// Capa do curso: a imagem da _curso vira um .avif em /data/assets. O nome do
+// arquivo gerado leva um resumo do caminho, do tamanho e da data da imagem, então
+// a conversão só se repete quando a imagem muda. A pasta dos cursos continua
+// só leitura.
+const PREFIXO_CAPA = "capa-";
+const aplicarCapa = async (course, capa) => {
+  const atual = course.photo || null;
+  const apagarGerada = async (foto) => {
+    if (!foto || !foto.startsWith(`/assets/${PREFIXO_CAPA}`)) return;
+    const arquivo = path.join(ASSETS_PATH, path.basename(foto));
+    await fsp.unlink(arquivo).catch(() => {});
+  };
+
+  if (!capa) {
+    if (atual) {
+      await apagarGerada(atual);
+      await course.update({ photo: null });
+    }
+    return;
+  }
+
+  let stats;
+  try {
+    stats = fs.statSync(capa);
+  } catch {
+    return;
+  }
+  const resumo = crypto
+    .createHash("sha1")
+    .update(`${capa}|${stats.size}|${stats.mtimeMs}`)
+    .digest("hex")
+    .slice(0, 12);
+  const nome = `${PREFIXO_CAPA}${course.id}-${resumo}.avif`;
+  const destino = path.join(ASSETS_PATH, nome);
+  const foto = `/assets/${nome}`;
+
+  if (atual === foto && fs.existsSync(destino)) return;
+
+  try {
+    await fsp.mkdir(ASSETS_PATH, { recursive: true });
+    await sharp(capa)
+      .rotate()
+      .resize({ width: 1280, height: 720, fit: "inside", withoutEnlargement: true })
+      .avif({ quality: 55, effort: 4 })
+      .toFile(destino);
+  } catch (error) {
+    console.error(`Não foi possível converter a capa ${capa}:`, error.message);
+    return;
+  }
+
+  if (atual !== foto) await apagarGerada(atual);
+  await course.update({ photo: foto });
+};
+
+// Autor do curso, vindo do curso.yaml ou da _autor mais próxima. É o único
+// jeito de definir autor: o painel não edita mais.
+const aplicarAutor = async (course, autor) => {
+  const atuais = await course.getInstructors({ attributes: ["id", "name"] });
+
+  if (!autor) {
+    if (atuais.length) await course.setInstructors([]);
+    return;
+  }
+
+  let instrutor = await Instructor.findOne({ where: { name: autor.nome } });
+  if (!instrutor) {
+    instrutor = await Instructor.create({
+      name: autor.nome,
+      description: autor.descricao,
+    });
+  } else if (autor.descricao && instrutor.description !== autor.descricao) {
+    await instrutor.update({ description: autor.descricao });
+  }
+
+  if (atuais.length !== 1 || atuais[0].id !== instrutor.id) {
+    await course.setInstructors([instrutor.id]);
+  }
+};
+
+// Autor que ficou sem nenhum curso (renomeado no autor.yaml, removido da
+// pasta...) não tem mais de onde vir.
+const removerAutoresSemCurso = async () => {
+  const todos = await Instructor.findAll({
+    include: [{ model: Course, as: "courses", attributes: ["id"] }],
+  });
+  for (const instrutor of todos) {
+    if (!instrutor.courses?.length) await instrutor.destroy();
+  }
+};
+
+const syncCourseDirectory = async (
+  coursedirectory,
+  courseFolderId,
+  { meta = {}, autor = null } = {},
+) => {
   pathCache.reset();
   await durationCache.initialize();
 
@@ -416,10 +528,15 @@ const syncCourseDirectory = async (coursedirectory, courseFolderId) => {
     course = await Course.findOne({ where: { directory } });
   }
 
+  // Nome do curso: o "nome" do curso.yaml, ou o nome da pasta sem o número
+  // do começo.
+  const nomeDoCurso = meta.nome || cleanName(courseName);
+
   if (!course) {
     course = await Course.create({
       originalName: courseName,
-      cleanedName: cleanNameCourse(courseName),
+      cleanedName: nomeDoCurso,
+      description: meta.descricao || null,
       directory,
       duration: 0,
       sourceId: courseSourceId,
@@ -431,7 +548,14 @@ const syncCourseDirectory = async (coursedirectory, courseFolderId) => {
     if (course.directory !== directory) mudancas.directory = directory;
     if (course.originalName !== courseName) {
       mudancas.originalName = courseName;
-      mudancas.cleanedName = cleanNameCourse(courseName);
+      mudancas.cleanedName = nomeDoCurso;
+    }
+    // O que está no curso.yaml vence o que foi editado no painel.
+    if (meta.nome && course.cleanedName !== meta.nome) {
+      mudancas.cleanedName = meta.nome;
+    }
+    if (meta.descricao && course.description !== meta.descricao) {
+      mudancas.description = meta.descricao;
     }
     if (courseSourceId && course.sourceId !== courseSourceId) {
       mudancas.sourceId = courseSourceId;
@@ -443,6 +567,9 @@ const syncCourseDirectory = async (coursedirectory, courseFolderId) => {
       }
     }
   }
+
+  await aplicarCapa(course, meta.capa || null);
+  await aplicarAutor(course, autor);
 
   const secoes = enumerarSecoes(directory);
   const currentSectionDirs = new Set(secoes.map((s) => s.rel));
@@ -501,7 +628,7 @@ const syncCourseDirectory = async (coursedirectory, courseFolderId) => {
       continue;
     }
 
-    const files = naturalSort(fs.readdirSync(sectionPath));
+    const files = arquivosDaPasta(sectionPath);
     const fileGroups = groupFiles(files);
     const validLectureFiles = new Set(
       Array.from(fileGroups.values())
@@ -590,7 +717,7 @@ const syncCourseDirectory = async (coursedirectory, courseFolderId) => {
       });
     }
 
-    const files = naturalSort(fs.readdirSync(sectionPath));
+    const files = arquivosDaPasta(sectionPath);
     const fileGroups = groupFiles(files);
 
     for (const [base, group] of fileGroups) {
@@ -950,15 +1077,46 @@ const syncCourseDirectory = async (coursedirectory, courseFolderId) => {
   return course;
 };
 
-const scanForDirectory = async (directory) =>
-  new Set(
-    naturalSort(
-      fs
-        .readdirSync(directory)
-        .filter((f) => fs.statSync(path.join(directory, f)).isDirectory())
-        .map((f) => path.join(directory, f)),
-    ),
-  );
+// Varre uma pasta de cursos cadastrada. É curso toda pasta com uma _curso
+// dentro, em qualquer nível. Curso que estava no banco e não foi encontrado
+// (perdeu a _curso, foi apagado ou movido para fora) sai do banco.
+//
+// Se a pasta cadastrada não puder ser lida (disco não montado, por exemplo),
+// nada é apagado: sem isso um disco fora do ar apagaria a biblioteca inteira.
+const sincronizarPastaDeCursos = async (folder) => {
+  const raiz = normalizePath(folder.directory);
+  try {
+    if (!fs.statSync(raiz).isDirectory()) throw new Error("não é pasta");
+    fs.readdirSync(raiz);
+  } catch (error) {
+    console.error(`Pasta de cursos indisponível, nada alterado: ${raiz}`);
+    return;
+  }
+
+  const encontrados = descobrirCursos(raiz);
+  const idsVistos = new Set();
+
+  for (const { dir, autorHerdado } of encontrados) {
+    const meta = lerCurso(dir);
+    const autor = autorDoCurso(meta, autorHerdado);
+    const course = await syncCourseDirectory(normalizePath(dir), folder.id, {
+      meta,
+      autor,
+    });
+    if (course) idsVistos.add(course.id);
+  }
+
+  const doBanco = await Course.findAll({
+    where: { CourseFolderId: folder.id },
+    attributes: ["id", "cleanedName"],
+  });
+  for (const course of doBanco) {
+    if (!idsVistos.has(course.id)) {
+      await deleteCourse(course.id);
+      console.log(`Course removed (sem _curso): ${course.cleanedName}`);
+    }
+  }
+};
 const collectPathIdsForCourse = async (courseId) => {
   const sections = await Section.findAll({
     where: { CourseId: courseId },
@@ -1039,13 +1197,9 @@ const register = async (req, res) => {
     });
 
     for (const folder of coursefolder) {
-      const individualCourseDirectory = await scanForDirectory(
-        folder.directory,
-      );
-      for (const individualCourse of individualCourseDirectory) {
-        await syncCourseDirectory(normalizePath(individualCourse), folder.id);
-      }
+      await sincronizarPastaDeCursos(folder);
     }
+    await removerAutoresSemCurso();
 
     const server = await Server.findAll();
     await server[0].update({ isFirstStartUp: false });
@@ -1065,16 +1219,12 @@ const scan = async (req, res) => {
     const coursefolder = await CourseFolder.findAll();
 
     for (const folder of coursefolder) {
-      const individualCourseDirectory = await scanForDirectory(
-        folder.directory,
-      );
-      for (const individualCourse of individualCourseDirectory) {
-        await syncCourseDirectory(normalizePath(individualCourse), folder.id);
-      }
+      await sincronizarPastaDeCursos(folder);
     }
+    await removerAutoresSemCurso();
   } catch (error) {
-    res.status(500).send("Error updating the course");
     console.error(error);
+    return res.status(500).send("Error updating the course");
   }
   res.status(201).send("successfully updated the course");
 };

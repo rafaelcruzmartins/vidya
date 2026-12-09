@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { isAuthenticated, verifyQueryToken } from "../middleware/owner.js";
 import { getHiddenCourseIds } from "../utils/hiddenCourses.js";
+import { resumirCursos } from "../utils/resumoCursos.js";
 import {
   Category,
   Course,
@@ -13,6 +14,7 @@ import {
   User,
   TagsAndBookmark,
   CourseProgress,
+  Enrollment,
 } from "../models/index.js";
 import fs, { promises as fsp } from "fs";
 import path from "path";
@@ -55,15 +57,44 @@ const convertSRTToWebVTT = (srtContent) => {
   ].join("\n\n");
 };
 
+// Catálogo para "Explorar cursos": todos os cursos (menos os ocultos pela
+// conta), em ordem alfabética, cada um dizendo se a pessoa está inscrita.
 router.get("/", isAuthenticated, async (req, res) => {
   try {
     const ocultos = await getHiddenCourseIds(req.user?.id);
-    const todos = await Course.findAll();
-    const course = todos.filter((c) => !ocultos.has(c.id));
-    res.status(200).json(course);
+    const todos = await Course.findAll({
+      attributes: ["id", "cleanedName"],
+      order: [["cleanedName", "ASC"]],
+    });
+    const visiveis = todos.filter((c) => !ocultos.has(c.id));
+    res.status(200).json(await resumirCursos(visiveis, req.user.id));
   } catch (error) {
     console.error(error);
     res.status(500).send("Internal Server Error");
+  }
+});
+
+// Inscrever-se ou sair do curso. Sair não apaga o progresso.
+router.put("/enrollment", isAuthenticated, async (req, res) => {
+  try {
+    const { courseId, enrolled } = req.body;
+    if (!courseId) return res.status(400).json({ error: "courseId é obrigatório" });
+    const course = await Course.findByPk(courseId, { attributes: ["id"] });
+    if (!course) return res.status(404).json({ error: "Course not found" });
+
+    if (enrolled) {
+      await Enrollment.findOrCreate({
+        where: { UserId: req.user.id, CourseId: courseId },
+      });
+    } else {
+      await Enrollment.destroy({
+        where: { UserId: req.user.id, CourseId: courseId },
+      });
+    }
+    res.json({ courseId, enrolled: Boolean(enrolled) });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Internal Server Error" });
   }
 });
 
@@ -127,9 +158,9 @@ router.post("/player", isAuthenticated, async (req, res) => {
     console.error(error);
   }
 });
-const getCourseData = async (CourseId) => {
+const getCourseData = async (CourseId, UserId) => {
   try {
-    const [courseone, categories, instructor] = await Promise.all([
+    const [courseone, categories, instructor, inscricao] = await Promise.all([
       Course.findByPk(CourseId, {
         include: [
           {
@@ -139,7 +170,8 @@ const getCourseData = async (CourseId) => {
             include: {
               model: Lecture,
               as: "lectures",
-              attributes: ["id", "type", "order", "cleanedName", "duration"],
+              // content: os anexos, para o botão "Materiais" da página do curso.
+              attributes: ["id", "type", "order", "cleanedName", "duration", "content"],
             },
           },
           { model: CourseProgress, as: "courseprogresses" },
@@ -164,12 +196,14 @@ const getCourseData = async (CourseId) => {
       }),
       Category.findAll(),
       Instructor.findAll(),
+      Enrollment.findOne({ where: { CourseId, UserId } }),
     ]);
 
     return {
       course: courseone || {},
       categories: categories || [],
       instructors: instructor || [],
+      enrolled: Boolean(inscricao),
     };
   } catch (error) {
     console.error(error);
@@ -181,7 +215,7 @@ router.post("/individual", isAuthenticated, async (req, res) => {
   try {
     const { CourseId } = req.body;
 
-    const courseData = await getCourseData(CourseId);
+    const courseData = await getCourseData(CourseId, req.user.id);
     res.json({ ...courseData, role: req.user.role });
   } catch (error) {
     console.error(error);
