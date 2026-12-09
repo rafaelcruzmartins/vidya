@@ -191,12 +191,7 @@ const Home = ({ category }) => {
             {homeData?.myCourses?.length > 0 ? (
               <div className="home-grid course-grid">
                 {homeData.myCourses.map((item, index) => (
-                  <Cards
-                    key={item.id}
-                    index={index}
-                    course={item}
-                    showProgress
-                  />
+                  <Cards key={item.id} index={index} course={item} />
                 ))}
               </div>
             ) : (

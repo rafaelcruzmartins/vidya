@@ -4891,12 +4891,34 @@ textarea::placeholder {
   color: var(--text);
 }
 
-/* ---- Cartão de curso com capa (1.5.1: sem caixa, compacto) ---- */
+/* ---- Cartão de curso (1.5.2: medidas do modelo do Rafael) ---- */
+/* Cores do texto do cartão: no escuro, branco com transparência como no
+   modelo; no claro, o equivalente em preto. */
+:root {
+  --card-title: rgba(0, 0, 0, 0.8);
+  --card-meta: rgba(0, 0, 0, 0.55);
+  --card-author: rgba(0, 0, 0, 0.75);
+  --card-thumb: #e4e6ea;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --card-title: rgba(255, 255, 255, 0.65);
+    --card-meta: rgba(255, 255, 255, 0.45);
+    --card-author: rgba(255, 255, 255, 0.65);
+    --card-thumb: #434343;
+  }
+}
+:root[data-theme="dark"] {
+  --card-title: rgba(255, 255, 255, 0.65);
+  --card-meta: rgba(255, 255, 255, 0.45);
+  --card-author: rgba(255, 255, 255, 0.65);
+  --card-thumb: #434343;
+}
 
 .course-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 19rem));
-  gap: 1.75rem 1.5rem;
+  grid-template-columns: repeat(auto-fill, 311px);
+  gap: 32px 24px;
   margin: 1.5rem;
 }
 
@@ -4905,50 +4927,51 @@ textarea::placeholder {
 }
 
 .course-card {
+  width: 311px;
   display: flex;
   flex-direction: column;
+  gap: 16px;
   min-width: 0;
   cursor: pointer;
+  font-family: Roboto, var(--font);
 }
 
 .course-card-cover {
   position: relative;
-  aspect-ratio: 16 / 9;
-  background: var(--surface-muted);
+  height: 0;
+  padding-bottom: 56.25%;
   border-radius: 4px;
   overflow: hidden;
+  background: var(--card-thumb);
 }
 
 .course-card-cover img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
-  transition: transform 0.2s ease;
-}
-
-.course-card:hover .course-card-cover img {
-  transform: scale(1.03);
 }
 
 .course-card-cover-empty {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-muted);
-  font-size: 2.5rem;
+  color: var(--card-meta);
+  font-size: 40px;
   font-weight: 600;
   text-transform: uppercase;
 }
 
 .course-card-play {
   position: absolute;
-  right: 0.5rem;
-  bottom: 0.5rem;
-  width: 2.25rem;
-  height: 2.25rem;
+  right: 8px;
+  bottom: 8px;
+  width: 36px;
+  height: 36px;
   border-radius: 100%;
   border: none;
   background: var(--accent);
@@ -4967,58 +4990,65 @@ textarea::placeholder {
 }
 
 .course-card-play svg {
-  width: 1rem;
-  height: 1rem;
+  width: 16px;
+  height: 16px;
   fill: currentColor;
 }
 
 .course-card-body {
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
-  padding: 0.6rem 0.5rem 0;
+  padding: 0 8px;
 }
 
 .course-card-title {
-  font-size: 1.1rem;
-  font-weight: 700;
-  line-height: 1.25;
-  color: var(--text);
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--card-title);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .course-card-meta {
-  font-size: 0.85rem;
-  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--card-meta);
 }
 
 .course-card-author {
+  margin-top: 8px;
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  margin-top: 0.6rem;
-  font-size: 0.9rem;
-  color: var(--text);
+  gap: 8px;
+  height: 24px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--card-author);
   min-width: 0;
 }
 
 .course-card-author-icon {
   flex-shrink: 0;
-  width: 1.4rem;
-  height: 1.4rem;
-  border-radius: 100%;
-  background: var(--surface-muted);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  box-sizing: border-box;
+  background: var(--card-thumb);
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 }
 
 .course-card-author-icon svg {
-  width: 0.85rem;
-  height: 0.85rem;
-  fill: var(--text-muted);
+  width: 13px;
+  height: 13px;
+  fill: var(--card-meta);
 }
 
 .course-card-author-name {
@@ -5032,7 +5062,7 @@ textarea::placeholder {
 }
 
 .course-card .card-progress {
-  margin-top: 0.5rem;
+  margin-top: 8px;
 }
 
 .course-card-enroll,
@@ -5118,6 +5148,9 @@ textarea::placeholder {
   .course-grid {
     grid-template-columns: 1fr;
     margin: 1rem;
-    gap: 1.5rem;
+    gap: 24px;
+  }
+  .course-card {
+    width: 100%;
   }
 }
