@@ -607,12 +607,16 @@ const IndividualCourses = () => {
         { withCredentials: true },
       );
       setEnrolled(valor);
+      if (!valor) {
+        // Sem inscrição o curso não está mais em "Meus cursos": volta para lá,
+        // com o aviso de que o progresso continua guardado.
+        navigate("/", {
+          state: { aviso: "Você saiu do curso. O progresso fica guardado" },
+        });
+        return;
+      }
       setShowToast(false);
-      setToastMessage(
-        valor
-          ? "Inscrição feita: o curso está em Meus cursos"
-          : "Você saiu do curso. O progresso fica guardado",
-      );
+      setToastMessage("Inscrição feita: o curso está em Meus cursos");
       setToastType("success");
       setShowToast(true);
     } catch (error) {

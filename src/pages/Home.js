@@ -3,7 +3,8 @@ import Navbar from "../components/Navbar/Navbar";
 import PreNav from "../components/Navbar/PreNav";
 import Cards from "../components/Cards/Cards";
 import Loader from "../components/Loader/Loader.js";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
+import Toast from "../components/Toast/Toast";
 import { motion } from "framer-motion";
 import axios from "../api/axiosInstance.js";
 import { useEffect, useState, useRef } from "react";
@@ -14,6 +15,8 @@ const Home = ({ category }) => {
   const [homeData, setHomeData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const navigate = useNavigate();
+  const location = useLocation();
+  const [aviso, setAviso] = useState(location.state?.aviso || null);
   const continueRef = useRef(null);
   const latestRef = useRef(null);
   const formatTime = (duration) => {
@@ -93,6 +96,17 @@ const Home = ({ category }) => {
   ];
   return (
     <>
+      {aviso && (
+        <Toast
+          message={aviso}
+          type="success"
+          duration={4000}
+          onClose={() => {
+            setAviso(null);
+            window.history.replaceState({}, "");
+          }}
+        />
+      )}
       <PreNav name={"Meus cursos"} />
       <Navbar navItem={category} />
       {isLoading && <Loader />}
