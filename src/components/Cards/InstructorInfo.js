@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import axios from "../../api/axiosInstance";
-import { DotsVerticalRounded } from "../../assets";
+import { ChevronRight, DotsVerticalRounded } from "../../assets";
 import Toast from "../Toast/Toast";
 
 const InstructorInfo = ({
@@ -122,13 +122,16 @@ const InstructorInfo = ({
         />
       )}
 
-      <div className="author-card" onClick={handleInstructor}>
-        <div className="author-card-name" title={data.name}>
+      <div className="author-row" onClick={handleInstructor}>
+        <span className="author-row-name" title={data.name}>
           {data.name}
-        </div>
-        <div className="author-card-meta">
+        </span>
+        <span className="author-row-count">
           {totalCursos} {totalCursos === 1 ? "curso" : "cursos"}
-        </div>
+        </span>
+        <span className="author-row-chevron">
+          <ChevronRight />
+        </span>
       </div>
 
       {isModalOpen && (

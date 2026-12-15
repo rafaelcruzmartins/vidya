@@ -910,44 +910,57 @@ img {
   }
 }
 .instructor-container {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 24px;
+  display: flex;
+  flex-direction: column;
+  max-width: 720px;
   margin: 1.5rem;
 }
 
-.author-card {
+/* Lista de instrutores: só linhas divisórias, sem caixa (1.6.5). */
+.author-row {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  padding: 20px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 0 8px;
   cursor: pointer;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: background 0.12s ease;
 }
 
-.author-card:hover {
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-hover);
+.author-row + .author-row {
+  border-top: 1px solid var(--border);
 }
 
-.author-card-name {
-  font-size: 20px;
+.author-row:hover {
+  background: var(--surface-muted);
+}
+
+.author-row-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
   font-weight: 600;
-  line-height: 26px;
   color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.author-card-meta {
+.author-row-count {
+  flex-shrink: 0;
   font-size: 14px;
-  line-height: 20px;
   color: var(--text-muted);
+}
+
+.author-row-chevron {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.author-row-chevron svg {
+  width: 18px;
+  height: 18px;
+  fill: var(--text-muted);
 }
 
 .instructor-card {
