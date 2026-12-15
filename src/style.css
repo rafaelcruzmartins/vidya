@@ -950,29 +950,6 @@ img {
   color: var(--text-muted);
 }
 
-.author-card-courses {
-  list-style: none;
-  margin: 12px 0 0;
-  padding: 12px 0 0;
-  border-top: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.author-card-courses li {
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.author-card-courses .author-card-more {
-  color: var(--text-muted);
-}
-
 .instructor-card {
   width: 20rem;
   height: auto;

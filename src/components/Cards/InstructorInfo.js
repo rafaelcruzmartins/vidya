@@ -20,27 +20,10 @@ const InstructorInfo = ({
   const [instructorName, setInstructorName] = useState(data.name);
 
   const navigate = useNavigate();
-  const cursos = data.courses || [];
-  const totalCursos = cursos.length;
-  const VISIVEIS = 4;
+  const totalCursos = (data.courses || []).length;
 
   const handleInstructor = () => {
     navigate(`/instructor/${data.id}`);
-  };
-
-  const formatTime = (duration) => {
-    if (duration < 60) {
-      return `${duration} segundos`;
-    } else if (duration < 3600) {
-      const minutes = (duration / 60).toFixed(1);
-      return `${minutes.replace(".", ",")} minutos`;
-    } else if (duration < 86400) {
-      const hours = (duration / 3600).toFixed(1);
-      return `${hours.replace(".", ",")} horas`;
-    } else {
-      const days = (duration / 86400).toFixed(1);
-      return `${days.replace(".", ",")} dias`;
-    }
   };
 
   const updateInstructorBackend = async (instructor) => {
@@ -145,23 +128,7 @@ const InstructorInfo = ({
         </div>
         <div className="author-card-meta">
           {totalCursos} {totalCursos === 1 ? "curso" : "cursos"}
-          {data.totalCourseDuration > 0 &&
-            ` · ${formatTime(data.totalCourseDuration)} de conteúdo`}
         </div>
-        {cursos.length > 0 && (
-          <ul className="author-card-courses">
-            {cursos.slice(0, VISIVEIS).map((curso) => (
-              <li key={curso.id} title={curso.cleanedName}>
-                {curso.cleanedName}
-              </li>
-            ))}
-            {cursos.length > VISIVEIS && (
-              <li className="author-card-more">
-                e mais {cursos.length - VISIVEIS}
-              </li>
-            )}
-          </ul>
-        )}
       </div>
 
       {isModalOpen && (
