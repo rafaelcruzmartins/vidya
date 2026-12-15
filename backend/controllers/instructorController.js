@@ -9,8 +9,12 @@ const getAllInstructor = async (req, res) => {
         {
           model: Course,
           as: "courses",
-          attributes: ["duration"],
+          attributes: ["id", "cleanedName", "duration"],
         },
+      ],
+      order: [
+        ["name", "ASC"],
+        [{ model: Course, as: "courses" }, "cleanedName", "ASC"],
       ],
       raw: false,
     });

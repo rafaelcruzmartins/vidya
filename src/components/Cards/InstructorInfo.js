@@ -20,6 +20,9 @@ const InstructorInfo = ({
   const [instructorName, setInstructorName] = useState(data.name);
 
   const navigate = useNavigate();
+  const cursos = data.courses || [];
+  const totalCursos = cursos.length;
+  const VISIVEIS = 4;
 
   const handleInstructor = () => {
     navigate(`/instructor/${data.id}`);
@@ -136,13 +139,29 @@ const InstructorInfo = ({
         />
       )}
 
-      <div className="instructor-card">
-        <div className="instructor-psuedo-div" onClick={handleInstructor}>
-          <div className="instructor-title">{data.name}</div>
-          <div>Cursos: {data.courses?.length ?? 0}</div>
-          <div>Duração: {formatTime(data.totalCourseDuration)}</div>
-
+      <div className="author-card" onClick={handleInstructor}>
+        <div className="author-card-name" title={data.name}>
+          {data.name}
         </div>
+        <div className="author-card-meta">
+          {totalCursos} {totalCursos === 1 ? "curso" : "cursos"}
+          {data.totalCourseDuration > 0 &&
+            ` · ${formatTime(data.totalCourseDuration)} de conteúdo`}
+        </div>
+        {cursos.length > 0 && (
+          <ul className="author-card-courses">
+            {cursos.slice(0, VISIVEIS).map((curso) => (
+              <li key={curso.id} title={curso.cleanedName}>
+                {curso.cleanedName}
+              </li>
+            ))}
+            {cursos.length > VISIVEIS && (
+              <li className="author-card-more">
+                e mais {cursos.length - VISIVEIS}
+              </li>
+            )}
+          </ul>
+        )}
       </div>
 
       {isModalOpen && (
