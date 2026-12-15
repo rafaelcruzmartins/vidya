@@ -54,13 +54,13 @@ const IndividualInstrucor = () => {
       return `${duration} segundos`;
     } else if (duration < 3600) {
       const minutes = (duration / 60).toFixed(1);
-      return `${minutes} minutos`;
+      return `${minutes.replace(".", ",")} minutos`;
     } else if (duration < 86400) {
       const hours = (duration / 3600).toFixed(1);
-      return `${hours} horas`;
+      return `${hours.replace(".", ",")} horas`;
     } else {
       const days = (duration / 86400).toFixed(1);
-      return `${days} dias`;
+      return `${days.replace(".", ",")} dias`;
     }
   };
   const handleFileChange = (e) => {

@@ -30,13 +30,13 @@ const InstructorInfo = ({
       return `${duration} segundos`;
     } else if (duration < 3600) {
       const minutes = (duration / 60).toFixed(1);
-      return `${minutes} minutos`;
+      return `${minutes.replace(".", ",")} minutos`;
     } else if (duration < 86400) {
       const hours = (duration / 3600).toFixed(1);
-      return `${hours} horas`;
+      return `${hours.replace(".", ",")} horas`;
     } else {
       const days = (duration / 86400).toFixed(1);
-      return `${days} dias`;
+      return `${days.replace(".", ",")} dias`;
     }
   };
 
@@ -138,14 +138,8 @@ const InstructorInfo = ({
 
       <div className="instructor-card">
         <div className="instructor-psuedo-div" onClick={handleInstructor}>
-          <div className="img-container-instructor">
-            <img
-              src={data.photo ? data.photo : "/assets/placeholder.avif"}
-              alt=""
-            />
-          </div>
           <div className="instructor-title">{data.name}</div>
-          <div>Cursos: {data.Courses}</div>
+          <div>Cursos: {data.courses?.length ?? 0}</div>
           <div>Duração: {formatTime(data.totalCourseDuration)}</div>
 
         </div>

@@ -77,7 +77,7 @@ const Categories = () => {
           onClose={() => setShowToast(false)}
         />
       )}
-      <PreNav name={"Categories"} />
+      <PreNav name={"Categorias"} />
 
       {loading && <Loader />}
       {!loading && (

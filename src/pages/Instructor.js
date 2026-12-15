@@ -79,7 +79,7 @@ const Instructor = () => {
           onClose={() => setShowToast(false)}
         />
       )}
-      <PreNav name={"INSTRUCTOR"} />
+      <PreNav name={"Instrutores"} />
       {isLoading && <Loader />}
 
       {!isLoading && (
