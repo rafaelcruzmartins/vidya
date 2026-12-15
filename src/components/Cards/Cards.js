@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "../../api/axiosInstance";
-import { GraduationSolid, Play } from "../../assets";
+import { Play } from "../../assets";
 
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
@@ -83,23 +83,6 @@ const Cards = ({
           {cleanedName}
         </div>
         <div className="course-card-meta">{meta}</div>
-        {instructors.length > 0 && (
-          <div className="course-card-author">
-            <span className="course-card-author-icon">
-              <GraduationSolid />
-            </span>
-            {instructors.map((autor, i) => (
-              <span
-                key={autor.id}
-                className="course-card-author-name"
-                onClick={(e) => abrirAutor(e, autor.id)}
-              >
-                {(i ? ", " : "") + autor.name}
-              </span>
-            ))}
-          </div>
-        )}
-
         {showProgress && (
           <div className="card-progress">
             <div className="card-progress-track">
@@ -111,9 +94,20 @@ const Cards = ({
           </div>
         )}
 
-        {showEnroll && (
-          <div className="course-card-actions">
-            {enrolled ? (
+        <div className="course-card-footer">
+          <div className="course-card-author">
+            {instructors.map((autor, i) => (
+              <span
+                key={autor.id}
+                className="course-card-author-name"
+                onClick={(e) => abrirAutor(e, autor.id)}
+              >
+                {(i ? ", " : "") + autor.name}
+              </span>
+            ))}
+          </div>
+          {showEnroll &&
+            (enrolled ? (
               <span className="course-card-enrolled">Inscrito</span>
             ) : (
               <button
@@ -123,9 +117,8 @@ const Cards = ({
               >
                 Inscrever-se
               </button>
-            )}
-          </div>
-        )}
+            ))}
+        </div>
       </div>
     </div>
   );

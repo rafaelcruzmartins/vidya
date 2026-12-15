@@ -5054,36 +5054,24 @@ textarea::placeholder {
   color: var(--card-meta);
 }
 
-.course-card-author {
-  margin-top: 8px;
+.course-card-footer {
+  margin-top: auto;
+  padding-top: 8px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 24px;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 28px;
+}
+
+.course-card-author {
+  min-width: 0;
   font-size: 14px;
   line-height: 20px;
   color: var(--card-author);
-  min-width: 0;
-}
-
-.course-card-author-icon {
-  flex-shrink: 0;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: 1px solid transparent;
-  box-sizing: border-box;
-  background: var(--card-thumb);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  white-space: nowrap;
   overflow: hidden;
-}
-
-.course-card-author-icon svg {
-  width: 13px;
-  height: 13px;
-  fill: var(--card-meta);
+  text-overflow: ellipsis;
 }
 
 .course-card-author-name {
@@ -5098,19 +5086,6 @@ textarea::placeholder {
 
 .course-card .card-progress {
   margin-top: 8px;
-}
-
-.course-card-actions {
-  margin-top: auto;
-  padding-top: 12px;
-}
-
-.course-card-actions .course-card-enroll,
-.course-card-actions .course-card-enrolled {
-  display: inline-block;
-  margin-top: 0;
-  padding: 5px 12px;
-  font-size: 13px;
 }
 
 .course-card-enroll,
@@ -5148,6 +5123,14 @@ textarea::placeholder {
 .course-card-enrolled {
   border: 1px solid var(--border);
   color: var(--text-muted);
+}
+
+.course-card-footer .course-card-enroll,
+.course-card-footer .course-card-enrolled {
+  flex-shrink: 0;
+  margin-top: 0;
+  padding: 5px 12px;
+  font-size: 13px;
 }
 
 .course-enroll-button.leave {
