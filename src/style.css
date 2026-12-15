@@ -912,7 +912,6 @@ img {
 .instructor-container {
   display: flex;
   flex-direction: column;
-  max-width: 720px;
   margin: 1.5rem;
 }
 
@@ -5272,5 +5271,171 @@ textarea::placeholder {
   }
   .course-card {
     width: 100%;
+  }
+}
+
+
+/* ---- Conteúdo do curso como sumário (1.6.6, croqui A) ---- */
+.toc-cab {
+  margin: 2rem 1.5rem 0.75rem;
+}
+.toc-titulo {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+}
+.toc-resumo {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.toc-wrap {
+  margin: 0 1.5rem 3rem;
+}
+.toc-grupo {
+  margin-top: 28px;
+}
+.toc-grupo:first-child {
+  margin-top: 20px;
+}
+.toc-grupo-cab {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--text);
+}
+.toc-grupo-nome {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+.toc-grupo-info {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.toc-item {
+  border-bottom: 1px solid var(--border);
+}
+.toc-mod {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 0 8px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.toc-mod:hover {
+  background: var(--surface-muted);
+}
+.toc-mod.vazio {
+  cursor: default;
+}
+.toc-mod.vazio:hover {
+  background: none;
+}
+.toc-seta {
+  display: flex;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+.toc-seta svg {
+  width: 18px;
+  height: 18px;
+  fill: var(--text-muted);
+}
+.toc-mod.aberto .toc-seta {
+  transform: rotate(90deg);
+}
+.toc-mod-nome {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+.toc-mod-info {
+  flex-shrink: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.toc-aulas {
+  padding: 0 0 8px 40px;
+  overflow: visible;
+}
+.toc-aula {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  padding: 0 8px;
+  border-top: 1px solid var(--border);
+  font-size: 15px;
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.toc-aula:first-child {
+  border-top: none;
+}
+.toc-aula:hover {
+  background: var(--surface-muted);
+}
+.toc-num {
+  width: 24px;
+  flex-shrink: 0;
+  text-align: right;
+  font-size: 14px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.toc-tipo {
+  display: flex;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.toc-tipo svg {
+  width: 16px;
+  height: 16px;
+  fill: var(--accent);
+}
+.toc-aula-corpo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.toc-aula-nome {
+  min-width: 0;
+}
+.toc-dur {
+  flex-shrink: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.toc-aula .lecture-menu svg {
+  width: 18px;
+  height: 18px;
+  fill: var(--text-muted);
+}
+@media screen and (max-width: 600px) {
+  .toc-cab {
+    margin: 1.5rem 1rem 0.5rem;
+  }
+  .toc-wrap {
+    margin: 0 1rem 2rem;
+  }
+  .toc-aulas {
+    padding-left: 16px;
+  }
+  .toc-mod-info {
+    font-size: 13px;
   }
 }

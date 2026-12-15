@@ -45,10 +45,23 @@ const ICON_MAP = {
 const LectureTypeIcon = memo(({ type }) => {
   return ICON_MAP[type.toLowerCase()] || <FileBlankSolid />;
 });
-const secondsToMinutesRounded = (seconds) => {
-  const minutes = (seconds / 60).toFixed(1);
-  return `${minutes}min`;
+// "16h47", "45 min": duração de módulo e de curso.
+const horasMinutos = (seconds = 0) => {
+  const s = Math.round(seconds || 0);
+  const h = Math.floor(s / 3600);
+  const m = Math.round((s % 3600) / 60);
+  if (!h) return `${m} min`;
+  return m ? `${h}h${String(m).padStart(2, "0")}` : `${h}h`;
 };
+// "1:50:09", "12:04": duração de aula.
+const relogio = (seconds = 0) => {
+  const s = Math.round(seconds || 0);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const x = String(s % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`;
+};
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 const SectionHeader = memo(
   ({
     title,
@@ -62,30 +75,19 @@ const SectionHeader = memo(
     referalData,
   }) => (
     <div
-      onClick={onToggle}
-      className={`section-header ${
-        sectionId === referalData ? "blink-background" : ""
-      }`}
+      onClick={hasLectures ? onToggle : undefined}
+      className={`toc-mod ${hasLectures ? "" : "vazio"} ${
+        isExpanded && hasLectures ? "aberto" : ""
+      } ${sectionId === referalData ? "blink-background" : ""}`}
       ref={(e) => (sectionRef.current[sectionId] = e)}
     >
-      <div className="section-title-wrap">
-        <span className="playlist-section-title">{title}</span>
-        <div className="section-details">
-          <span className="section-duration">
-            {secondsToMinutesRounded(duration)}
-          </span>
-          <span className="section-lectures-total">
-            {total} {total === 1 ? "aula" : "aulas"}
-          </span>
-        </div>
-      </div>
-      {hasLectures && (
-        <span className={`chevron-icon ${isExpanded ? "expanded" : ""}`}>
-          <div className="svg-div">
-            <ChevronRight />
-          </div>
-        </span>
-      )}
+      <span className="toc-seta">{hasLectures && <ChevronRight />}</span>
+      <span className="toc-mod-nome">{title}</span>
+      <span className="toc-mod-info">
+        {hasLectures
+          ? `${plural(total, "aula", "aulas")} · ${horasMinutos(duration)}`
+          : "sem aulas"}
+      </span>
     </div>
   ),
 );
@@ -189,23 +191,16 @@ const LectureItem = memo(
     return (
       <>
         <div
-          className="playlist-lecture-item"
+          className="toc-aula"
           onClick={() => onLectureClick(courseId, lectureId)}
         >
-          <span className="checkbox">
-            <div className="svg-div"></div>
+          <span className="toc-num">{lectureOrder}</span>
+          <span className="toc-tipo">
+            <LectureTypeIcon type={type} />
           </span>
-          <span className="type-icon">
-            <div className="svg-div">
-              <LectureTypeIcon type={type} />
-            </div>
-          </span>
-          <div className="lecture-title">
-            {lectureOrder}: {title}
+          <div className="toc-aula-corpo">
+            <span className="toc-aula-nome">{title}</span>
             <div className="lecture-content-time">
-              <div className="lecture-time">
-                {type === "video" && secondsToMinutesRounded(duration)}
-              </div>
               {contentFiles.length > 0 && (
                 <div className="lecture-content">
                   <button
@@ -272,6 +267,7 @@ const LectureItem = memo(
               )}
             </div>
           </div>
+          <span className="toc-dur">{duration > 0 ? relogio(duration) : ""}</span>
           <div className="lecture-menu">
             <div onClick={toggleMenu}>
               <DotsVerticalRounded />
@@ -574,17 +570,6 @@ const IndividualCourses = () => {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
-  // Os módulos abrem por padrão: esconder tudo de uma vez faria o curso
-  // parecer vazio ao abrir. Fechar é escolha de quem quer só a visão geral.
-  const [collapsedGroups, setCollapsedGroups] = useState(new Set());
-  const toggleGroup = useCallback((nome) => {
-    setCollapsedGroups((prev) => {
-      const novo = new Set(prev);
-      if (novo.has(nome)) novo.delete(nome);
-      else novo.add(nome);
-      return novo;
-    });
-  }, []);
 
   const toggleSection = useCallback((sectionId) => {
     setExpandedSections((prev) => {
@@ -834,33 +819,46 @@ const IndividualCourses = () => {
               </div>
             </div>
           </div>
-          <div className="content-heading">Conteúdo do curso</div>
-          <div className="course-content">
+          <div className="toc-cab">
+            <div className="toc-titulo">Conteúdo do curso</div>
+            <div className="toc-resumo">
+              {plural(course?.sections?.length || 0, "módulo", "módulos")} ·{" "}
+              {plural(
+                (course?.sections || []).reduce(
+                  (n, s) => n + (s.lectures?.length || 0),
+                  0,
+                ),
+                "aula",
+                "aulas",
+              )}{" "}
+              · {horasMinutos(course?.duration)}
+            </div>
+          </div>
+          <div className="toc-wrap">
             <div className="course-section">
-              <div className="section-list">
-                {agruparSecoes(course?.sections).map((grupo, gi) => (
-                  <div key={grupo.nome ?? `g${gi}`} className="section-group">
-                    {grupo.nome && (
-                      <button
-                        className={`section-group-title ${
-                          collapsedGroups.has(grupo.nome) ? "" : "expanded"
-                        }`}
-                        onClick={() => toggleGroup(grupo.nome)}
-                        aria-expanded={!collapsedGroups.has(grupo.nome)}
-                      >
-                        <span className="section-group-chevron">
-                          <ChevronRight />
+              <div className="toc">
+                {(() => {
+                  const grupos = agruparSecoes(course?.sections);
+                  const temGrupo = grupos.some((g) => g.nome);
+                  return grupos.map((grupo, gi) => {
+                    const nome = grupo.nome || (temGrupo ? "Módulos" : null);
+                    const aulas = grupo.sections.reduce(
+                      (n, s) => n + (s.lectures?.length || 0),
+                      0,
+                    );
+                    return (
+                  <div key={grupo.nome ?? `g${gi}`} className="toc-grupo">
+                    {nome && (
+                      <div className="toc-grupo-cab">
+                        <span className="toc-grupo-nome">{nome}</span>
+                        <span className="toc-grupo-info">
+                          {plural(grupo.sections.length, "módulo", "módulos")}
+                          {aulas > 0 && ` · ${plural(aulas, "aula", "aulas")}`}
                         </span>
-                        <span className="section-group-name">{grupo.nome}</span>
-                        <span className="section-group-count">
-                          {grupo.sections.length}{" "}
-                          {grupo.sections.length === 1 ? "módulo" : "módulos"}
-                        </span>
-                      </button>
+                      </div>
                     )}
-                    {!(grupo.nome && collapsedGroups.has(grupo.nome)) &&
-                      grupo.sections.map((section) => (
-                        <div key={section.id} className="section-item-course">
+                    {grupo.sections.map((section) => (
+                        <div key={section.id} className="toc-item">
                           <SectionHeader
                             title={section.cleanedName}
                             hasLectures={section.lectures.length > 0}
@@ -879,7 +877,7 @@ const IndividualCourses = () => {
                                   initial={{ opacity: 0, height: 0 }}
                                   animate={{ opacity: 1, height: "auto" }}
                                   exit={{ opacity: 0, height: 0 }}
-                                  className="lectures-container"
+                                  className="toc-aulas"
                                 >
                                   {section.lectures.map((lecture, index) => (
                                     <LectureItem
@@ -904,7 +902,9 @@ const IndividualCourses = () => {
                         </div>
                       ))}
                   </div>
-                ))}
+                    );
+                  });
+                })()}
               </div>
             </div>
           </div>
