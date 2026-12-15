@@ -20,6 +20,18 @@ import fs, { promises as fsp } from "fs";
 import path from "path";
 const router = Router();
 
+// Tipo enviado no streaming de aula em áudio; vídeo continua video/mp4.
+const MEDIA_MIME = {
+  ".mp3": "audio/mpeg",
+  ".m4a": "audio/mp4",
+  ".aac": "audio/aac",
+  ".opus": "audio/ogg",
+  ".ogg": "audio/ogg",
+  ".oga": "audio/ogg",
+  ".wav": "audio/wav",
+  ".flac": "audio/flac",
+};
+
 // Formatos que o navegador exibe sozinho. O restante continua como download.
 const INLINE_MIME = {
   ".pdf": "application/pdf",
@@ -250,6 +262,8 @@ router.get(
 
     const stat = fs.statSync(videoPath);
     const fileSize = stat.size;
+    const mediaType =
+      MEDIA_MIME[path.extname(videoPath).toLowerCase()] || "video/mp4";
 
     const range = req.headers.range;
 
@@ -266,7 +280,7 @@ router.get(
         "Content-Range": `bytes ${start}-${end}/${fileSize}`,
         "Accept-Ranges": "bytes",
         "Content-Length": chunkSize,
-        "Content-Type": "video/mp4",
+        "Content-Type": mediaType,
       };
 
       res.writeHead(206, headers);
@@ -275,7 +289,7 @@ router.get(
     } else {
       const headers = {
         "Content-Length": fileSize,
-        "Content-Type": "video/mp4",
+        "Content-Type": mediaType,
       };
 
       res.writeHead(200, headers);

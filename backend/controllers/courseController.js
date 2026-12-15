@@ -100,7 +100,12 @@ const normalizePath = (inputPath) => {
   return path.normalize(inputPath);
 };
 
-const VIDEO_EXT = new Set([".mp4", ".mkv", ".avi", ".mov"]);
+// Áudio entra como aula igual ao vídeo (mesmo player, duração e progresso):
+// a tag <video> do navegador toca mp3, m4a, opus, ogg e wav.
+const VIDEO_EXT = new Set([
+  ".mp4", ".mkv", ".avi", ".mov",
+  ".mp3", ".m4a", ".aac", ".opus", ".ogg", ".oga", ".wav", ".flac",
+]);
 const SUB_EXT = new Set([".vtt", ".srt"]);
 // Qualquer outro arquivo numerado é material (zip, pdf, rar, abr, obj, psd...).
 // Só ficam de fora os que o sistema operacional cria sozinho.
