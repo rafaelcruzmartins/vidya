@@ -2908,8 +2908,10 @@ video::-moz-media-controls {
   border: 1px solid var(--border);
   box-shadow: 0px 4px 50px rgba(0, 0, 0, 0.1);
   border-radius: 0.375rem;
-  margin: 1rem;
+  margin: 0.5rem 0 1rem;
   width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
 
   input {
     padding: 0 1rem;
@@ -2999,8 +3001,40 @@ video::-moz-media-controls {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 0.5rem;
-  padding: 1rem 3rem 1rem 2rem;
+  padding: 1rem 2rem 1.5rem;
   margin-bottom: 5rem;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+}
+
+.username-input:focus-within,
+.password-input:focus-within {
+  border-color: var(--accent);
+}
+
+.username-input input:focus,
+.username-input input:focus-visible,
+.password-input input:focus,
+.password-input input:focus-visible {
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.login-inner .username-input input,
+.login-inner .password-input input {
+  font-size: 16px;
+  height: 36px;
+}
+
+.login-inner .admin-setup {
+  margin: 1rem 0;
+}
+
+.login-inner .glass-button {
+  margin: 0.5rem 0 0;
+  padding: 0.4rem 0;
+  box-sizing: border-box;
 }
 
 .glass-button {
@@ -4690,6 +4724,7 @@ textarea::placeholder {
 
 /* Campos que já vivem dentro de um invólucro com borda mantêm o desenho
    antigo: a borda é do invólucro, não do campo. */
+.username-input input,
 .password-input input,
 .search input,
 .modal input,
@@ -4917,7 +4952,7 @@ textarea::placeholder {
 
 .course-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, 311px);
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 32px 24px;
   margin: 1.5rem;
 }
@@ -4927,10 +4962,9 @@ textarea::placeholder {
 }
 
 .course-card {
-  width: 311px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 8px;
   min-width: 0;
   cursor: pointer;
   font-family: Roboto, var(--font);
@@ -4996,6 +5030,7 @@ textarea::placeholder {
 }
 
 .course-card-body {
+  flex: 1;
   display: flex;
   flex-direction: column;
   padding: 0 8px;
@@ -5063,6 +5098,19 @@ textarea::placeholder {
 
 .course-card .card-progress {
   margin-top: 8px;
+}
+
+.course-card-actions {
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.course-card-actions .course-card-enroll,
+.course-card-actions .course-card-enrolled {
+  display: inline-block;
+  margin-top: 0;
+  padding: 5px 12px;
+  font-size: 13px;
 }
 
 .course-card-enroll,

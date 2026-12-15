@@ -57,9 +57,11 @@ const Cards = ({
   };
 
   const pct = Math.min(100, Math.max(0, Math.round(progress)));
-  const partes = [];
-  if (sectionCount > 0) partes.push(plural(sectionCount, "Módulo", "Módulos"));
-  if (lectureCount > 0) partes.push(plural(lectureCount, "Aula", "Aulas"));
+  const meta = `${plural(sectionCount, "Módulo", "Módulos")} | ${plural(
+    lectureCount,
+    "Aula",
+    "Aulas",
+  )}`;
 
   return (
     <div className="course-card" onClick={abrirCurso} style={{ "--i": index }}>
@@ -80,9 +82,7 @@ const Cards = ({
         <div className="course-card-title" title={cleanedName}>
           {cleanedName}
         </div>
-        {partes.length > 0 && (
-          <div className="course-card-meta">{partes.join(" | ")}</div>
-        )}
+        <div className="course-card-meta">{meta}</div>
         {instructors.length > 0 && (
           <div className="course-card-author">
             <span className="course-card-author-icon">
@@ -111,18 +111,21 @@ const Cards = ({
           </div>
         )}
 
-        {showEnroll &&
-          (enrolled ? (
-            <span className="course-card-enrolled">Inscrito</span>
-          ) : (
-            <button
-              className="course-card-enroll"
-              onClick={inscrever}
-              disabled={saving}
-            >
-              Inscrever-se
-            </button>
-          ))}
+        {showEnroll && (
+          <div className="course-card-actions">
+            {enrolled ? (
+              <span className="course-card-enrolled">Inscrito</span>
+            ) : (
+              <button
+                className="course-card-enroll"
+                onClick={inscrever}
+                disabled={saving}
+              >
+                Inscrever-se
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
