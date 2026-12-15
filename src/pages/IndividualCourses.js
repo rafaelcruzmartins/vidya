@@ -978,7 +978,7 @@ const IndividualCourses = () => {
                   className="modal-buttons"
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.95 }}
-                  style={{ color: "#00a6a6", cursor: "pointer" }}
+                  style={{ color: "var(--accent)", cursor: "pointer" }}
                   onClick={handleUpload}
                 >
                   Save
@@ -987,10 +987,10 @@ const IndividualCourses = () => {
                   className="modal-buttons"
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.95 }}
-                  style={{ color: "#45312d", cursor: "pointer" }}
+                  style={{ color: "var(--text-muted)", cursor: "pointer" }}
                   onClick={closeModal}
                 >
-                  Cancel
+                  Cancelar
                 </motion.div>
               </div>
             </motion.div>

@@ -133,19 +133,19 @@ const CategoriesInfo = ({
                 <div
                   className="modal-buttons"
                   style={{
-                    backgroundColor: "#00a6a6",
-                    color: "white",
+                    backgroundColor: "var(--accent)",
+                    color: "var(--on-accent)",
                     cursor: "pointer",
                   }}
                   onClick={handleUpdateCategory}
                 >
-                  Update
+                  Salvar
                 </div>
                 <div
                   className="modal-buttons"
                   style={{
-                    backgroundColor: "#e20044",
-                    color: "white",
+                    backgroundColor: "var(--danger)",
+                    color: "var(--on-accent)",
                     cursor: "pointer",
                   }}
                   onClick={() => {
@@ -153,14 +153,14 @@ const CategoriesInfo = ({
                     setIsDeleteModalOpen(true);
                   }}
                 >
-                  Delete
+                  Excluir
                 </div>
                 <div
                   className="modal-buttons"
-                  style={{ color: "#45312d" }}
+                  style={{ color: "var(--text-muted)" }}
                   onClick={() => setIsModalOpen(false)}
                 >
-                  Cancel
+                  Cancelar
                 </div>
               </div>
             </div>
@@ -173,25 +173,25 @@ const CategoriesInfo = ({
           <div className="modal small-medium-modal">
             <div className="add-user-modal">
               <div className="modal-heading">Confirmar exclusão</div>
-              <p>Are you sure you want to delete "{name}"?</p>
+              <p>Excluir "{name}"?</p>
               <div className="modal-buttons-group-user">
                 <div
                   className="modal-buttons"
                   style={{
-                    backgroundColor: "#e20044",
-                    color: "white",
+                    backgroundColor: "var(--danger)",
+                    color: "var(--on-accent)",
                     cursor: "pointer",
                   }}
                   onClick={handleDeleteCategory}
                 >
-                  Yes
+                  Sim
                 </div>
                 <div
                   className="modal-buttons"
-                  style={{ color: "#45312d", cursor: "pointer" }}
+                  style={{ color: "var(--text-muted)", cursor: "pointer" }}
                   onClick={() => setIsDeleteModalOpen(false)}
                 >
-                  No
+                  Não
                 </div>
               </div>
             </div>

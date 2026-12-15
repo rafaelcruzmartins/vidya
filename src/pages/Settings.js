@@ -42,7 +42,7 @@ const Settings = () => {
 
   return (
     <>
-      <PreNav name="CONFIGURAÇÕES" />
+      <PreNav name="Configurações" />
       <div className="settings-container">
         <div className="settings-sidebar">
           {tabs.map((tab) => (

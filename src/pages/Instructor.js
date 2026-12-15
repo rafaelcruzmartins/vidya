@@ -101,7 +101,7 @@ const Instructor = () => {
                       className="modal-buttons"
                       whileHover={{ scale: 1.1 }}
                       whileTap={{ scale: 0.95 }}
-                      style={{ color: "#00a6a6" }}
+                      style={{ color: "var(--accent)" }}
                       onClick={handleAddInstructor}
                     >
                       Adicionar
@@ -110,7 +110,7 @@ const Instructor = () => {
                       className="modal-buttons"
                       whileHover={{ scale: 1.1 }}
                       whileTap={{ scale: 0.95 }}
-                      style={{ color: "#45312d" }}
+                      style={{ color: "var(--text-muted)" }}
                       onClick={() => setIsModalOpen(false)}
                     >
                       Cancelar

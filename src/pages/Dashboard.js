@@ -239,7 +239,7 @@ const Dashboard = () => {
   } else {
     return (
       <>
-        <PreNav name={"Dashboard"} />
+        <PreNav name={"Painel"} />
         {showToast && (
           <Toast
             message={toastMessage}
@@ -263,14 +263,14 @@ const Dashboard = () => {
             <div className="streak">
               <div className="hrs-this-week">
                 <TimeFive />{" "}
-                {dashboardData?.weeklyWatchTime.totalWatchTimeFormatted} this
-                week
+                {dashboardData?.weeklyWatchTime.totalWatchTimeFormatted} nesta
+                semana
               </div>
               <div className="streak-days">
                 <FlagAltSolid />{" "}
                 {dashboardData?.watchStreak === 1
-                  ? dashboardData?.watchStreak + " day streak!"
-                  : dashboardData?.watchStreak + " days streak!"}
+                  ? dashboardData?.watchStreak + " dia seguido"
+                  : dashboardData?.watchStreak + " dias seguidos"}
               </div>
             </div>
           </div>
@@ -321,14 +321,16 @@ const Dashboard = () => {
                   <Play />
                   Assistindo agora
                 </div>
-                {dashboardData?.courseCompletionStats.currentlyWatching} Courses
+                {dashboardData?.courseCompletionStats.currentlyWatching}{" "}
+                {dashboardData?.courseCompletionStats.currentlyWatching === 1 ? "curso" : "cursos"}
               </div>
               <div className="quick-stats-data-wrap">
                 <div className="quick-stats-data">
                   <Bookmark />
                   Marcadores
                 </div>
-                {dashboardData?.tagsAndBookmarks.bookmark.length} Lectures
+                {dashboardData?.tagsAndBookmarks.bookmark.length}{" "}
+                {dashboardData?.tagsAndBookmarks.bookmark.length === 1 ? "aula" : "aulas"}
               </div>
             </div>
           </div>

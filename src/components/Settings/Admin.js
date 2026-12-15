@@ -526,7 +526,7 @@ const Admin = () => {
               className="modal-buttons"
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.95 }}
-              style={{ color: "#00a6a6" }}
+              style={{ color: "var(--accent)" }}
               onClick={handleUserChangeByAdmin}
             >
               Salvar
@@ -542,7 +542,7 @@ const Admin = () => {
                 className="modal-buttons"
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.95 }}
-                style={{ color: "#00a6a6" }}
+                style={{ color: "var(--accent)" }}
                 onClick={() => handleAction("make admin")}
               >
                 Tornar administrador
@@ -551,7 +551,7 @@ const Admin = () => {
                 className="modal-buttons"
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.95 }}
-                style={{ color: "#e20044" }}
+                style={{ color: "var(--danger)" }}
                 onClick={() => handleAction("remove")}
               >
                 Remover usuário
@@ -568,11 +568,11 @@ const Admin = () => {
                     whileHover={{ scale: 1.1 }}
                     whileTap={{ scale: 0.95 }}
                     style={{
-                      color: action === "make admin" ? "#00a6a6" : "#e20044",
+                      color: action === "make admin" ? "var(--accent)" : "var(--danger)",
                     }}
                     onClick={confirmAction}
                   >
-                    Yes
+                    Sim
                   </motion.div>
                   <motion.div
                     className="modal-buttons"
@@ -581,7 +581,7 @@ const Admin = () => {
                     style={{ color: "var(--text)" }}
                     onClick={cancelAction}
                   >
-                    No
+                    Não
                   </motion.div>
                 </div>
               </div>
@@ -625,7 +625,7 @@ const Admin = () => {
             </div>
             <div className="confiramtion-button-group">
               <div className="yes-button" onClick={handleFolderDelete}>
-                Yes
+                Sim
               </div>
               <div
                 className="cancel-button"
@@ -699,7 +699,7 @@ const Admin = () => {
                 className="modal-buttons"
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.95 }}
-                style={{ color: "#45312d", marginTop: "1rem" }}
+                style={{ color: "var(--text-muted)", marginTop: "1rem" }}
                 onClick={closeModal}
               >
                 Fechar
@@ -732,7 +732,7 @@ const Admin = () => {
                     className="modal-buttons"
                     whileHover={{ scale: 1.1 }}
                     whileTap={{ scale: 0.95 }}
-                    style={{ color: "#00a6a6" }}
+                    style={{ color: "var(--accent)" }}
                     onClick={addUser}
                   >
                     Adicionar usuário
@@ -741,7 +741,7 @@ const Admin = () => {
                     className="modal-buttons"
                     whileHover={{ scale: 1.1 }}
                     whileTap={{ scale: 0.95 }}
-                    style={{ color: "#45312d" }}
+                    style={{ color: "var(--text-muted)" }}
                     onClick={closeAddUserModal}
                   >
                     Cancelar

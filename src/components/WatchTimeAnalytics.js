@@ -26,6 +26,15 @@ const WatchTimeAnalytics = ({ weeklyWatchTime, categoryWatchTime }) => {
         )
       : 0;
 
+  const DIAS = {
+    Monday: "Seg",
+    Tuesday: "Ter",
+    Wednesday: "Qua",
+    Thursday: "Qui",
+    Friday: "Sex",
+    Saturday: "Sáb",
+    Sunday: "Dom",
+  };
   const orderedDays = [
     "Monday",
     "Tuesday",
@@ -41,7 +50,7 @@ const WatchTimeAnalytics = ({ weeklyWatchTime, categoryWatchTime }) => {
       <div className="watch-time-analytics-graph">
         <div className="watch-time-title">Tempo assistido</div>
         <div className="watch-time-details">
-          Your learning activity this week
+          Sua atividade nesta semana
         </div>
         <div className="graph-div">
           {orderedDays.map((day) => {
@@ -60,11 +69,11 @@ const WatchTimeAnalytics = ({ weeklyWatchTime, categoryWatchTime }) => {
                   className="graph-bar"
                   style={{
                     height: `${Math.max(barHeight, 1)}%`,
-                    backgroundColor: "#0a2463",
+                    backgroundColor: "#4f7fb8",
                     width: "2.5rem",
                   }}
                 ></div>
-                <div className="graph-day">{day.substring(0, 3)}</div>
+                <div className="graph-day">{DIAS[day]}</div>
               </div>
             );
           })}
@@ -73,7 +82,7 @@ const WatchTimeAnalytics = ({ weeklyWatchTime, categoryWatchTime }) => {
 
       <div className="watch-time-analytics-categories">
         <div className="watch-time-category-details">
-          Your watch time by categories
+          Tempo assistido por categoria
         </div>
         <div className="graph-div-categories">
           {categoryWatchTime.categoryWatchtime.map((category, index) => (
@@ -86,7 +95,7 @@ const WatchTimeAnalytics = ({ weeklyWatchTime, categoryWatchTime }) => {
                     width: `${
                       (category.watchtime / maxCategoryWatchTime) * 100
                     }%`,
-                    backgroundColor: "#0a2463",
+                    backgroundColor: "#4f7fb8",
                     height: "1rem",
                   }}
                 ></div>

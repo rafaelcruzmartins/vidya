@@ -11,12 +11,12 @@ const Stats = ({ watchtimeData }) => {
       {
         data: timeArray,
         backgroundColor: [
-          "#605F5E",
-          "#FB3640",
-          "#0A2463",
-          "#247BA0",
-          "#E9A7FF",
-          "#E6C229",
+          "#8467ad",
+          "#c0604f",
+          "#4f7fb8",
+          "#3f9a66",
+          "#b57628",
+          "#9a8a2e",
         ],
 
         cutout: "87%",

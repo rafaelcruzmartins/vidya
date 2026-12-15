@@ -245,7 +245,7 @@ const transformWatchtimeData = (data, maxCategories = 100) => {
 
   if (othersWatchtime > 0) {
     result.categoryWatchtime.push({
-      category: "Others",
+      category: "Outros",
       watchtime: othersWatchtime,
       percentage: Math.round((othersWatchtime / result.totalWatchtime) * 100),
     });
@@ -256,13 +256,13 @@ const transformWatchtimeData = (data, maxCategories = 100) => {
 
 const formatTime = (duration) => {
   if (duration < 60) {
-    return `${duration} sec`;
+    return `${duration} s`;
   } else if (duration < 3600) {
     const minutes = (duration / 60).toFixed(1);
     return `${minutes} min`;
   } else {
     const hours = (duration / 3600).toFixed(1);
-    return `${hours} hrs`;
+    return `${hours} h`;
   }
 };
 

@@ -27,16 +27,16 @@ const InstructorInfo = ({
 
   const formatTime = (duration) => {
     if (duration < 60) {
-      return `${duration} seconds`;
+      return `${duration} segundos`;
     } else if (duration < 3600) {
       const minutes = (duration / 60).toFixed(1);
-      return `${minutes} Minutes`;
+      return `${minutes} minutos`;
     } else if (duration < 86400) {
       const hours = (duration / 3600).toFixed(1);
-      return `${hours} Hours`;
+      return `${hours} horas`;
     } else {
       const days = (duration / 86400).toFixed(1);
-      return `${days} Days`;
+      return `${days} dias`;
     }
   };
 
@@ -145,8 +145,8 @@ const InstructorInfo = ({
             />
           </div>
           <div className="instructor-title">{data.name}</div>
-          <div>Courses : {data.Courses}</div>
-          <div>Duration : {formatTime(data.totalCourseDuration)}</div>
+          <div>Cursos: {data.Courses}</div>
+          <div>Duração: {formatTime(data.totalCourseDuration)}</div>
 
         </div>
       </div>
@@ -166,19 +166,19 @@ const InstructorInfo = ({
                 <div
                   className="modal-buttons"
                   style={{
-                    backgroundColor: "#00a6a6",
-                    color: "white",
+                    backgroundColor: "var(--accent)",
+                    color: "var(--on-accent)",
                     cursor: "pointer",
                   }}
                   onClick={handleUpdateInstructor}
                 >
-                  Update
+                  Salvar
                 </div>
                 <div
                   className="modal-buttons"
                   style={{
-                    backgroundColor: "#e20044",
-                    color: "white",
+                    backgroundColor: "var(--danger)",
+                    color: "var(--on-accent)",
                     cursor: "pointer",
                   }}
                   onClick={() => {
@@ -186,14 +186,14 @@ const InstructorInfo = ({
                     setIsDeleteModalOpen(true);
                   }}
                 >
-                  Delete
+                  Excluir
                 </div>
                 <div
                   className="modal-buttons"
-                  style={{ color: "#45312d", cursor: "pointer" }}
+                  style={{ color: "var(--text-muted)", cursor: "pointer" }}
                   onClick={() => setIsModalOpen(false)}
                 >
-                  Cancel
+                  Cancelar
                 </div>
               </div>
             </div>
@@ -207,26 +207,26 @@ const InstructorInfo = ({
             <div className="add-user-modal">
               <div className="modal-heading">Confirmar exclusão</div>
               <p className="confirmation-dialog-small">
-                Are you sure you want to delete "{data.name}"?
+                Excluir "{data.name}"?
               </p>
               <div className="modal-buttons-group-user">
                 <div
                   className="modal-buttons"
                   style={{
-                    backgroundColor: "#e20044",
-                    color: "white",
+                    backgroundColor: "var(--danger)",
+                    color: "var(--on-accent)",
                     cursor: "pointer",
                   }}
                   onClick={handleDeleteInstructor}
                 >
-                  Yes
+                  Sim
                 </div>
                 <div
                   className="modal-buttons"
-                  style={{ color: "#45312d", cursor: "pointer" }}
+                  style={{ color: "var(--text-muted)", cursor: "pointer" }}
                   onClick={() => setIsDeleteModalOpen(false)}
                 >
-                  No
+                  Não
                 </div>
               </div>
             </div>

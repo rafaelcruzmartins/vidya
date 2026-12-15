@@ -51,16 +51,16 @@ const IndividualInstrucor = () => {
   }, [updateCounter]);
   const formatTime = (duration) => {
     if (duration < 60) {
-      return `${duration} seconds`;
+      return `${duration} segundos`;
     } else if (duration < 3600) {
       const minutes = (duration / 60).toFixed(1);
-      return `${minutes} Minutes`;
+      return `${minutes} minutos`;
     } else if (duration < 86400) {
       const hours = (duration / 3600).toFixed(1);
-      return `${hours} Hours`;
+      return `${hours} horas`;
     } else {
       const days = (duration / 86400).toFixed(1);
-      return `${days} Days`;
+      return `${days} dias`;
     }
   };
   const handleFileChange = (e) => {
@@ -134,13 +134,13 @@ const IndividualInstrucor = () => {
               </div>
               <div className="bottom">
                 <div className="bottom-container">
-                  <div>Courses : {instructorsData?.courses?.length}</div>
+                  <div>Cursos: {instructorsData?.courses?.length}</div>
                   <div className="description">
-                    <span className="drop-cap">Description : </span>
+                    <span className="drop-cap">Descrição: </span>
                     {instructorsData?.description}
                   </div>
                   <div>
-                    Duration: {formatTime(instructorsData?.totalCourseDuration)}
+                    Duração: {formatTime(instructorsData?.totalCourseDuration)}
                   </div>
                 </div>
               </div>
@@ -210,7 +210,7 @@ const IndividualInstrucor = () => {
                   className="modal-buttons"
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.95 }}
-                  style={{ color: "#00a6a6" }}
+                  style={{ color: "var(--accent)" }}
                   onClick={handleUpload}
                 >
                   Save
@@ -219,10 +219,10 @@ const IndividualInstrucor = () => {
                   className="modal-buttons"
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.95 }}
-                  style={{ color: "#45312d" }}
+                  style={{ color: "var(--text-muted)" }}
                   onClick={closeModal}
                 >
-                  Cancel
+                  Cancelar
                 </motion.div>
               </div>
             </motion.div>

@@ -83,7 +83,7 @@ const SelectedFolders = ({ selectedFolders, onAddFolder, onRemoveFolder }) => (
     className="selected-folders-container"
   >
     <div className="folders-setup">
-      <div className="folders-title">Add Folders to scan for courses</div>
+      <div className="folders-title">Pastas com cursos</div>
     </div>
     <div className="folders-list">
       {selectedFolders.map((folder, index) => (
